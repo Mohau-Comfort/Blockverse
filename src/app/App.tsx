@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ComponentProps } from 'react'
 import {
   Activity, ArrowLeftRight, Box, ChartNoAxesCombined, ChevronDown, ChevronRight,
-  CircleHelp, CodeXml, Globe2, Landmark, LayoutGrid, Menu, Network,
+  CircleHelp, CodeXml, Globe2, GraduationCap, Landmark, LayoutGrid, Menu, Network,
   Package, Pause, RotateCcw, Scale, Terminal, X,
   type LucideIcon,
 } from 'lucide-react'
@@ -11,6 +11,7 @@ import { cities, type ScenarioHub } from '../data/cities'
 import { defaultLayers, demoConnections, describeGlobeEvent, type GlobeEvent, type GlobeLayer } from '../data/globe'
 import { modes, type ModeId, type SimulationMode } from '../data/modes'
 import type { FinancialSimulation } from '../engine/finance/simulation'
+import type { LearningProgress } from '../lessons/types'
 import {
   defaultLevel, learningLevels, readLearningLevel, resetSettings, saveLearningLevel,
   type LearningLevel,
@@ -32,6 +33,8 @@ const ComputerScienceLab = lazy(() => import('../features/algorithms/ComputerSci
 const CryptocurrencyLab = lazy(() => import('../features/cryptocurrency/CryptocurrencyLab'))
 const FinanceWorkbench = lazy(() => import('../features/finance/FinanceWorkbench'))
 const EconomicsWorkbench = lazy(() => import('../features/economics/EconomicsWorkbench'))
+const Academy = lazy(() => import('../features/academy/Academy'))
+const ModeLearning = lazy(() => import('../features/academy/ModeLearning'))
 const hubNames = Object.fromEntries(cities.map(({ id, name }) => [id, name]))
 
 function formatCoordinate(value: number, directions: [string, string]) {
@@ -147,29 +150,33 @@ function Inspector({
 
 export function App() {
   const [financialSession, setFinancialSession] = useState<FinancialSimulation | null>(null)
+  const [academySession, setAcademySession] = useState<LearningProgress | null>(null)
+  const [learningRoute, setLearningRoute] = useState<string | null>(null)
   const [economicSession, setEconomicSession] = useState<import('../engine/economics/types').WorldSimulationState | null>(null)
   const [level, setLevel] = useState(readLearningLevel)
   const [city, setCity] = useState<ScenarioHub>(cities[0])
   const [layers, setLayers] = useState(defaultLayers)
   const [globeSession, setGlobeSession] = useState(0)
-  const [events, setEvents] = useState<{ id: number; text: string }[]>([])
+  const [events, setEvents] = useState<{ id: number; text: string; mode?: ModeId }[]>([])
   const eventId = useRef(0)
   const [consoleOpen, setConsoleOpen] = useState(true)
   const [navOpen, setNavOpen] = useState(false)
   const [announcement, setAnnouncement] = useState('')
   const main = useRef<HTMLElement>(null)
   const navToggle = useRef<HTMLButtonElement>(null)
-  const { pathname } = useLocation()
+  const { pathname, key: routeKey } = useLocation()
   const priorPath = useRef(pathname)
   const mode = modes.find(({ id }) => pathname === modePath(id))
+  const learningMode = learningRoute === routeKey ? mode?.id : null
   const isOverview = pathname === '/'
   const isAbout = pathname === '/about'
+  const isAcademy = pathname === '/academy' || pathname.startsWith('/academy/')
   const isLab = mode?.id === 'computer-science'
   const isCrypto = mode?.id === 'blockchain'
   const isEconomics = mode?.id === 'global-trade'
   const financeMode = mode?.id === 'money-network' || mode?.id === 'banking' || mode?.id === 'inflation' ? mode.id : null
   const Workbench = isLab ? ComputerScienceLab : isCrypto ? CryptocurrencyLab : null
-  const pageTitle = mode?.title ?? (isOverview ? 'Overview' : isAbout ? 'About' : 'Page not found')
+  const pageTitle = mode?.title ?? (isAcademy ? 'Academy' : isOverview ? 'Overview' : isAbout ? 'About' : 'Page not found')
 
   useEffect(() => {
     document.title = `${pageTitle} | BLOCKVERSE`
@@ -186,9 +193,9 @@ export function App() {
   }
 
   const logEvent = useCallback((text: string) => {
-    const entry = { id: ++eventId.current, text }
+    const entry = { id: ++eventId.current, text, mode: mode?.id }
     setEvents((previous) => [...previous.slice(-23), entry])
-  }, [])
+  }, [mode?.id])
 
   const logGlobeEvent = useCallback((event: GlobeEvent) => logEvent(describeGlobeEvent(event)), [logEvent])
 
@@ -205,6 +212,7 @@ export function App() {
   }
 
   function reset() {
+    setLearningRoute(null)
     setFinancialSession(null)
     setEconomicSession(null)
     resetSettings()
@@ -232,10 +240,12 @@ export function App() {
         <div className="current-page">{pageTitle}</div>
         <div className="top-controls">
           <span className={Workbench || financeMode || isEconomics ? 'status status-lab' : 'status'}><span aria-hidden="true" /> {isEconomics ? 'World sandbox' : financeMode ? 'Finance sandbox' : isCrypto ? 'BLOCK sandbox' : isLab ? 'Graph sandbox' : 'Simulation inactive'}</span>
-          {!Workbench && !financeMode && !isEconomics && <div className="transport" aria-label="Simulation playback" role="group">
+          {!Workbench && !financeMode && !isEconomics && !isAcademy && <div className="transport" aria-label="Simulation playback" role="group">
             <button type="button" disabled title="Playback coming soon" aria-label="Play or pause, coming soon"><Pause size={16} /></button>
             <button type="button" disabled title="Playback speed coming soon" aria-label="Speed 1 times, coming soon" className="mono">1×</button>
           </div>}
+          {mode && <button className="icon-button" type="button" aria-label="Learn about this simulation" title="Learn about this simulation"
+            aria-haspopup="dialog" onClick={() => setLearningRoute(routeKey)}><GraduationCap size={18} /></button>}
           <button className="icon-button" type="button" onClick={reset} title="Reset session settings" aria-label="Reset session settings">
             <RotateCcw size={17} />
           </button>
@@ -262,6 +272,7 @@ export function App() {
             }
           }}>
             <NavLink className="nav-item overview-nav" to="/" end><LayoutGrid size={18} /> Overview</NavLink>
+            <NavLink className="nav-item" to="/academy"><GraduationCap size={18} /> Academy</NavLink>
             <h2 className="nav-heading">Simulation modes</h2>
             <ul>
               {modes.map(({ id, shortTitle }) => {
@@ -278,7 +289,11 @@ export function App() {
           <p className="sidebar-footer mono"><span aria-hidden="true" /> Browser sandbox</p>
         </aside>
 
-        {isEconomics ? (
+        {isAcademy ? (
+          <Suspense fallback={<main className="workspace" id="workspace" ref={main} tabIndex={-1}><p role="status">Loading Academy…</p></main>}>
+            <Academy pathname={pathname} mainRef={main} session={academySession} onChange={setAcademySession} />
+          </Suspense>
+        ) : isEconomics ? (
           <Suspense fallback={<main className="workspace" id="workspace" ref={main} tabIndex={-1}><p role="status">Loading the world economy…</p></main>}>
             <EconomicsWorkbench key={globeSession} mainRef={main} onEvent={logEvent} session={economicSession}
               onChange={setEconomicSession} advanced={level === 'advanced'} />
@@ -330,6 +345,9 @@ export function App() {
           </div>
         </section>
       </div>
+      {learningMode && mode?.id === learningMode && <Suspense fallback={<p className="sr-only" role="status">Loading lesson…</p>}>
+        <ModeLearning mode={learningMode} event={events.filter(({ mode }) => mode === learningMode).at(-1)?.text ?? ''} session={academySession} onChange={setAcademySession} close={() => setLearningRoute(null)} />
+      </Suspense>}
       <div className="sr-only" role="status">{announcement}</div>
     </div>
   )

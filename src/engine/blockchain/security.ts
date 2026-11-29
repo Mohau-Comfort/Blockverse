@@ -36,7 +36,7 @@ async function seal(candidate: Block, mine: ExperimentMiner): Promise<Block> {
   return { ...candidate, hash: proof.hash, header: { ...candidate.header, nonce: proof.nonce } }
 }
 
-async function compareBranches(kind: 'partition' | 'majority', config: ConsensusConfiguration, alice: Wallet, bob: Wallet, mine: ExperimentMiner) {
+async function compareBranches(kind: 'partition' | 'majority', config: ConsensusConfiguration, alice: Wallet, bob: Wallet, mine: ExperimentMiner, reconnect = true) {
   const topology = new WeightedGraph({
     directed: false,
     vertices: [{ id: 'west', label: 'West', online: true }, { id: 'east', label: 'East', online: true }],
@@ -56,24 +56,32 @@ async function compareBranches(kind: 'partition' | 'majority', config: Consensus
   await publish(kind === 'partition' ? 'west' : 'east', kind === 'partition' ? alice : bob, 1)
   const west = network.node('west')
   const east = network.node('east')
-  network.setPartition(null)
-  const sync = await network.synchronise()
+  if (reconnect) network.setPartition(null)
+  const sync = reconnect ? await network.synchronise() : []
   const final = network.node('west')
-  return [
+  const sameTip = tip(final.chain)?.hash === tip(network.node('east').chain)?.hash
+  return { sameTip, valid: (await validateChain(final.chain, config)).ok, greaterWork: final.work === (west.work > east.work ? west.work : east.work),
+    steps: [
     { label: 'West while isolated', result: `Height ${west.chain.length - 1} · verified work ${west.work}` },
     { label: 'East while isolated', result: `Height ${east.chain.length - 1} · verified work ${east.work}` },
     { label: kind === 'majority' ? 'Assigned mining opportunities' : 'Fork resolution', result: kind === 'majority'
       ? 'East was assigned two of three successful opportunities in this toy scenario. The exercise fixes the schedule to demonstrate the effect of a work advantage.'
       : 'West produced more blocks. East produced the greater cumulative work.' },
-    { label: 'Reconnected replicas', result: `Height ${final.chain.length - 1} · work ${final.work} · ${sync.filter((event) => event.type === 'adopted' && event.reorganised).length} reorganisations` },
-  ]
+    { label: reconnect ? 'Reconnected replicas' : 'Replicas remain partitioned', result: `Height ${final.chain.length - 1} · work ${final.work} · ${sync.filter((event) => event.type === 'adopted' && event.reorganised).length} reorganisations` },
+  ] }
+}
+
+export async function runForkExercise(mine: ExperimentMiner, reconnect: boolean) {
+  const [alice, bob] = await Promise.all([createWallet(), createWallet()])
+  return compareBranches('partition', { chainId: `academy-fork-${randomIdentifier()}`, genesis: [{ address: alice.address, amount: 2000n }],
+    subsidy: 100n, capacity: 3 }, alice, bob, mine, reconnect)
 }
 
 export async function runSecurityExperiment(kind: SecurityCase, mine: ExperimentMiner): Promise<ExperimentStep[]> {
   const [alice, bob] = await Promise.all([createWallet(), createWallet()])
   const config: ConsensusConfiguration = { chainId: `security-${randomIdentifier()}`, genesis: [{ address: alice.address, amount: 2000n }],
     subsidy: 100n, capacity: 3 }
-  if (kind === 'partition' || kind === 'majority') return compareBranches(kind, config, alice, bob, mine)
+  if (kind === 'partition' || kind === 'majority') return (await compareBranches(kind, config, alice, bob, mine)).steps
 
   const ledger = startLedger(config.genesis)
   const payment = (amount: bigint) => authoriseTransfer(alice, config.chainId, { recipient: bob.address, amount, fee: 10n, nonce: 0n })
