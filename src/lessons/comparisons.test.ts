@@ -7,15 +7,13 @@ import { mineHeader } from '../engine/blockchain/mining'
 const mine = (header: Parameters<typeof mineHeader>[0]) => mineHeader(header, {})
 
 describe('scenario comparisons', () => {
-  it('runs both choices independently for every comparison', async () => {
-    for (const preset of comparisons) {
-      const [baseline, alternative] = await Promise.all([
-        comparisonCase(preset, preset.choices[0]!.value, mine),
-        comparisonCase(preset, preset.choices.at(-1)!.value, mine),
-      ])
-      expect(baseline.map(([label]) => label)).toEqual(alternative.map(([label]) => label))
-      expect(baseline).not.toEqual(alternative)
-    }
+  it.each(comparisons)('runs both choices independently for $title', async (preset) => {
+    const [baseline, alternative] = await Promise.all([
+      comparisonCase(preset, preset.choices[0]!.value, mine),
+      comparisonCase(preset, preset.choices.at(-1)!.value, mine),
+    ])
+    expect(baseline.map(([label]) => label)).toEqual(alternative.map(([label]) => label))
+    expect(baseline).not.toEqual(alternative)
   })
 
   it('keeps the seed and opening conditions stable and validates scenario choices', async () => {

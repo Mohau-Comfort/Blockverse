@@ -114,19 +114,19 @@ Open **Academy** from the navigation or choose **Learn about this simulation** f
 - **Keep your progress locally.** The dashboard shows completed lessons, recent results and informal achievements. JSON export and validated import move educational records between browsers. Use **Reset progress** in Academy to clear them. Local progress has no automatic sync. Wallets, keys and simulation balances are excluded from progress files.
 - **Scope.** The proposed 76-lesson expansion remains open. The hospital audit and supply-chain challenges are isolated Academy scenarios. The standalone Corruption and Transparency and Supply Chain Management routes remain previews. Historical material provides context for simplified exercises, and the scenarios do not provide financial advice or reproduce historical outcomes.
 
-## Static hosting
+## Netlify deployment
 
-For Vercel or Netlify, use `npm run build` as the build command and `dist` as the output directory. Routes use URL fragments, such as `/#/modes/money-network`, so direct navigation and refresh work on static hosting without rewrite rules. The hosting provider is still open.
+Connect the repository to Netlify. [The build configuration](netlify.toml) uses Node 22, runs `npm run build`, and publishes `dist/`. For a manual deploy, run `npm ci` and `npm run build`, then upload `dist/`. Hash routes such as `/#/academy` work on refresh without a catch-all rewrite. [Netlify build configuration](https://docs.netlify.com/build/configure-builds/file-based-configuration/)
+
+Vite copies [the security headers](public/_headers) into `dist/` for both deployment methods. The Content Security Policy limits scripts, styles, workers, and connections to the site origin and blocks framing. Keep HTTPS enabled for Web Crypto. The app requires no environment variables or credentials. Keep any deployment credentials out of the repository and browser bundle, and enable MFA on the accounts that manage the repo and site. [Netlify custom headers](https://docs.netlify.com/manage/routing/headers/)
 
 ## Roadmap
-
-See the [development progress log](docs/development-progress.md) for milestone details.
 
 1. Project foundation (implemented)
 2. Holographic Earth with geographic assets, accessible controls, and a 2D fallback (implemented)
 3. Graph engine and Computer Science Laboratory (implemented)
 4. Blockchain engine, explorer, and cryptocurrency laboratory (implemented)
 5. Financial systems across Global Money Network, Banking and Monetary Systems, and Inflation and Wealth (implemented to the Milestone 5 brief)
-6. Global economy sandbox, markets, trade settlement and policy experiments (implemented scope recorded in the progress log)
+6. Global economy sandbox, markets, trade settlement and policy experiments (implemented from the available brief)
 7. Interactive Learning (verified initial Academy curriculum, challenges and comparisons)
-8. Public release verification and deployment
+8. Netlify configuration and pre-deployment checks (live deployment pending)
