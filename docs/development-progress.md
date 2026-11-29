@@ -8,6 +8,7 @@
 | 4. Blockchain engine and BLOCK lab | Complete | Web Crypto wallets and signatures, ledger and mempool, worker mining, independent replicas, fork choice and reorganisation, explorer and Merkle proofs, isolated security and stake exercises |
 | 5. Financial systems | Complete | Shared fiat books, bank and central-bank operations, international settlement, BLOCK and Anchor comparison, household and tax calculators, treasury and an isolated banking crisis |
 | 6. Global Economics Engine | Implemented from the available brief | 13 country profiles, market and recipe simulation, GDP and CPI, labour and fiscal policy, tariffs and restrictions, trade settlement and globe routes |
+| 7. Interactive Learning | Initial Academy scope implemented | Eight learning paths with an interactive foundation lesson each, onboarding, glossary, assessments, role challenges, comparisons, historical scenarios, achievements, and local learning progress |
 
 Milestone 2 keeps the viewer independent of the simulation engines. The city inspector and event console describe demo topology and user interactions. The remaining roadmap is in the [README](../README.md).
 
@@ -30,3 +31,9 @@ Milestone 6 adds the world workspace to Global Trade & Sanctions. The engine reu
 The supplied Milestone 6 brief ends mid-sentence in section 12. Procurement and public infrastructure have domain types. The full workflows and any requirements in the missing portion remain unverified.
 
 Milestone 6 passed lint, strict type checking, all 102 tests, and the production build. Desktop Chrome verified WebGL, 2D selection, shipment delivery and rejection, console events, market shocks, shared EUR policy, navigation, session retention and reset. Mobile Chrome verified the fallback with WebGL disabled, country selection and viewport fit. The existing globe chunk warning remains at approximately 258 kB gzip.
+
+Milestone 7 uses the existing simulation engines for its interactive lessons. The hospital exercise adds a reconciled fictional project ledger, independent receiving notes, and Merkle commitments for comparing original and altered records. The supply-chain role uses weighted routes and limited supplier inventory. The standalone procurement and supply-chain modes remain previews, and the proposed 76-lesson curriculum has eight published foundation lessons.
+
+The historical scenarios distinguish sourced context from model inputs. The reference registry links directly to the cited publishers. Progress files contain educational records only. Tests cover invalid imports, migrations, lesson and role scoring, achievement conditions, reproducible comparisons, and isolated learning exercises.
+
+Milestone 7 passed lint, strict TypeScript, all 120 tests, and the production build. Desktop Chrome passed all four required journeys, all eight contextual entry points, finance playback pause and resume, role scoring, scenario comparison and independent reset, glossary search, and progress export, import and reset. Mobile Chrome verified the Academy glossary and comparison layout. The existing globe bundle warning remains at approximately 258 kB gzip.

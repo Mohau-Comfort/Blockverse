@@ -59,7 +59,7 @@ const drafts: readonly LessonDraft[] = [
     context: 'Investment returns vary and can be negative. Diversifying spreads exposures without guaranteeing a return. Credit repayments cover interest and repay principal. With a progressive tax schedule, higher marginal rates apply only to income within the higher bands.',
     example: 'At 10% for two years, R1,000 becomes R1,200 with simple interest or R1,210 with yearly compounding. If prices rise 21% over the same period, the R1,210 buys what R1,000 bought initially.',
     conclusion: 'A larger rand balance can coexist with unchanged or lower purchasing power. Compare the same dates and account for fees, taxes and uncertainty when they apply.',
-    advanced: 'For annual effective return r, constant annual inflation i and t years, real value = principal × ((1 + r) / (1 + i))ᵗ. The exercise uses the finance engine’s integer rounding and deterministic monthly projection without fees, contributions or taxes.',
+    advanced: 'For annual effective return r, constant annual inflation i and t years, real value = principal × ((1 + r) / (1 + i))ᵗ. The exercise uses the finance engine’s integer rounding and deterministic annual compounding without fees, contributions or taxes.',
     exercise: 'wealth', instructions: ['Project R1,000 at 10% return for two years.', 'Compare 0% inflation with positive inflation at the same return.'], completion: 'Two otherwise identical projections demonstrate lower real wealth under higher inflation.',
     questions: [number('How many rand does R1,000 grow to after two years at 10% compounded annually?', 'R1,000 × 1.10 × 1.10 = R1,210.', 1210), {
       id: 'risk', kind: 'multiple', prompt: 'Which can reduce inflation-adjusted savings outcomes?', options: options('Higher inflation', 'Higher account fees', 'A larger starting deposit with all else equal'),
@@ -93,8 +93,8 @@ const drafts: readonly LessonDraft[] = [
     advanced: 'The model uses ECDSA P-256, account nonces and a toy cumulative-work rule. A transaction commitment covers canonical signed bytes. A history change can break commitments even when it preserves visible transaction amounts.',
     exercise: 'blockchain', instructions: ['Create the disposable wallets.', 'Sign and relay a transfer, then mine and inspect the accepted block.', 'Modify its isolated copy and observe the validation result.'],
     completion: 'A signed transfer is confirmed on a replica and its altered history is rejected.',
-    questions: [{ id: 'changed-block', kind: 'true-false', prompt: 'A valid transaction signature proves that a delivery happened outside the ledger.',
-      options: [option('true', 'True'), option('false', 'False')], correct: 'false', explanation: 'The signature authorises transaction data. Physical delivery needs separate evidence.' },
+    questions: [{ id: 'changed-block', kind: 'true-false', prompt: 'Changing a signed transfer amount preserves the original block’s transaction commitment.',
+      options: [option('true', 'True'), option('false', 'False')], correct: 'false', explanation: 'A changed amount alters the committed transaction data. Independent validation rejects the inconsistent history.' },
       single('What changes when a peer accepts a valid block containing the transfer?', 'A pending transfer becomes part of the peer’s confirmed ledger history.', 'Confirmed ledger state', 'The signing key', 'The recipient’s identity')],
   },
   {

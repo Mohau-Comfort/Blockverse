@@ -2,7 +2,7 @@
 
 Explore the economy. Follow the money. Understand the technology.
 
-BLOCKVERSE is a browser-only educational lab inspired by a university Computer Science 3A supply-chain project. **Milestone 6 adds a global economy sandbox** with fictional country profiles, connected markets, trade and policy experiments.
+BLOCKVERSE is a browser-only educational lab inspired by a university Computer Science 3A supply-chain project. **BLOCKVERSE Academy** pairs lessons and assessments with the graph, finance, blockchain and global economy simulators.
 
 ## Run locally
 
@@ -34,6 +34,7 @@ Open the local URL printed by Vite.
 - `src/engine/economics` contains country profiles, commodity production, GDP and CPI accounting, fiscal and labour dynamics, and trade orchestration. `src/features/economics` connects the engine to the existing layout, globe and event console.
 - `src/features/cryptocurrency` and `src/workers` contain the wallet and explorer UI, propagation visualisation, and explicitly started mining worker.
 - `src/features/algorithms` contains the graph editor, geographic and abstract views, and Developer Mode.
+- `src/lessons` contains the curriculum, assessments, glossary, scenario adapters, role criteria, reference registry and versioned progress. `src/features/academy` contains the Academy and contextual learning interfaces.
 - `src/styles` contains the theme, mobile navigation, and reduced-motion styles.
 - `src/assets/geography` contains the bundled geographic layers. Interface icons come from Lucide under the ISC license.
 
@@ -102,7 +103,16 @@ Open **Global Trade & Sanctions**. Choose an economy, advance the 30-day virtual
 - **Markets, prices and work.** Prices approach a bounded cost and demand anchor with a maximum 18% adjustment per month before binding price controls. Recipes consume intermediate goods in order and electricity cannot be carried forward. The fixed consumer basket weights wheat 18%, maize 14%, electricity 18%, transport 20% and housing 30%. Labour responses move gradually toward a target based on output growth and productivity. Unemployment is measured against the labour force. Recruitment gaps are a proxy for unfilled jobs and occupational matching is outside the model. [ILOSTAT labour force statistics](https://ilostat.ilo.org/databases/lfs/description/)
 - **Trade and settlement.** The graph uses illustrative great-circle cost and latency weights. The importer reserves invoice funds and charges in its home currency. Goods leave available stock at dispatch and remain owned by the exporter in transit. Delivery, payment and both trade entries occur at the same monthly close. Rejected orders release the reservation and return stock. The world uses the existing finance engine, its own bank books and clock, and the blockchain engine’s SHA-256 and Merkle code for receipt commitments. A digest records a model receipt and cannot establish that physical goods were delivered. Trade diversion is tested by comparing permitted suppliers. The workspace uses manually booked orders and has no automatic global trade optimiser.
 - **Tariffs, restrictions and reserves.** The importer pays quoted duties. The exporter concession, demand response and price effect are simplified assumptions. Restrictions act on the trade parties and can be scoped to products, sectors or banks. The food exemption affects fictional wheat and maize orders. A bilateral asset freeze restricts payments and leaves ownership intact. Exchange quotes use one ZAR reference and move by at most 7% per close under the floating rule. Managed settings use USD reserves to damp the movement. Currency depreciation changes a relative currency price. CPI measures the price of the domestic model basket. The USD is widely used for invoicing, reserves and funding. The sandbox also settles in other currencies. [United Nations humanitarian exemption resolution](https://mandates.un.org/mandate/S/RES/2664%282022%29) · [BIS on the international use of currencies](https://www.bis.org/publications/qr-202406/international-finance-through-lens-bis-statistics-global-reach-currencies)
-- **Fiscal accounts and session scope.** The fiscal ledger uses local currency and double-entry postings. A GDP-based tax proxy, duties, public purchases, transfers and bond interest determine the budget balance. Cash shortfalls trigger funding at par. Surpluses retire principal. Debt-to-GDP uses the latest month annualised. Sovereign books model aggregate cash flows and have no bond market, debt maturity ladder or individual household counterparties. The world has a 120-month horizon and resets from the top bar. Other labs keep their own session. Full procurement and supply-chain lessons remain pending.
+- **Fiscal accounts and session scope.** The fiscal ledger uses local currency and double-entry postings. A GDP-based tax proxy, duties, public purchases, transfers and bond interest determine the budget balance. Cash shortfalls trigger funding at par. Surpluses retire principal. Debt-to-GDP uses the latest month annualised. Sovereign books model aggregate cash flows and have no bond market, debt maturity ladder or individual household counterparties. The world has a 120-month horizon and resets from the top bar. Other labs keep their own session.
+
+## BLOCKVERSE Academy
+
+Open **Academy** from the navigation or choose **Learn about this simulation** from a mode’s top bar. The optional tour can be skipped or resumed. The initial curriculum has one complete foundation lesson in each of the eight paths. Every lesson includes a worked example, an isolated engine exercise, an assessment and source links. Advanced adds model details. Developer adds implementation excerpts and event traces.
+
+- **Learn by doing.** Send simulated ZAR to Japan, open a fictional account and issue a loan, compare inflation-adjusted savings, sign and confirm BLOCK, test an energy shock, book a trade, reconcile a hospital budget, or reroute around an offline graph node. Practical assessment items use verified engine outcomes. Closing a contextual lesson keeps the original workspace mounted. Automatic graph and finance playback resumes when the lesson closes.
+- **Compare decisions.** Eight role challenges score documented objectives against simulated outcomes. The comparison lab uses independent case states for rate, tariff, fiscal, route, settlement, audit, saving and borrowing experiments. Historical readings link to verified sources and describe which parts of the examples are fictional.
+- **Keep your progress locally.** The dashboard shows completed lessons, recent results and informal achievements. JSON export and validated import move educational records between browsers. Use **Reset progress** in Academy to clear them. Local progress has no automatic sync. Wallets, keys and simulation balances are excluded from progress files.
+- **Scope.** The proposed 76-lesson expansion remains open. The hospital audit and supply-chain challenges are isolated Academy scenarios. The standalone Corruption and Transparency and Supply Chain Management routes remain previews. Historical material provides context for simplified exercises, and the scenarios do not provide financial advice or reproduce historical outcomes.
 
 ## Static hosting
 
@@ -118,5 +128,5 @@ See the [development progress log](docs/development-progress.md) for milestone d
 4. Blockchain engine, explorer, and cryptocurrency laboratory (implemented)
 5. Financial systems across Global Money Network, Banking and Monetary Systems, and Inflation and Wealth (implemented to the Milestone 5 brief)
 6. Global economy sandbox, markets, trade settlement and policy experiments (implemented scope recorded in the progress log)
-7. Trade, supply chain, missions, and shared world
+7. Interactive Learning (verified initial Academy curriculum, challenges and comparisons)
 8. Public release verification and deployment

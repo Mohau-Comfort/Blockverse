@@ -12,7 +12,7 @@ const actions = {
   banking: { label: 'Loan amount in rand', initial: '2000', button: 'Open account and issue loan', run: (input: string) => createLoan(Number(input)) },
   wealth: { label: 'Annual inflation (%)', initial: '10', button: 'Compare purchasing power', run: (input: string) => compareSavings(Number(input)) },
   graph: { label: 'Node to take offline', initial: 'B', button: 'Compare shortest paths', run: compareRoutes },
-  economy: { label: 'Alternative policy rate (%)', initial: '8', button: 'Run energy comparison', run: (input: string) => compareEnergy(Number(input)) },
+  economy: { label: 'Alternative policy rate (%)', initial: '8', button: 'Run energy comparison', run: (input: string, country: 'za' | 'jp') => compareEnergy(Number(input), country) },
   trade: { label: 'Alternative tariff (%)', initial: '15', button: 'Compare tariffs and deliver shipment', run: (input: string) => compareTariff(Number(input)) },
 }
 
@@ -24,6 +24,7 @@ export default function LessonActivity({ exercise, depth, onEvidence }: {
 }) {
   const configure = exercise.id !== 'audit' && exercise.id !== 'blockchain' ? actions[exercise.id] : null
   const [input, setInput] = useState(configure?.initial ?? '')
+  const [country, setCountry] = useState<'za' | 'jp'>('za')
   const [result, setResult] = useState<ExerciseResult | null>(null)
   const [chain, setChain] = useState<ChainExercise | null>(null)
   const [audit, setAudit] = useState<Awaited<ReturnType<typeof inspectHospital>> | null>(null)
@@ -48,6 +49,7 @@ export default function LessonActivity({ exercise, depth, onEvidence }: {
     setError('')
     setBusy(false)
     setInput(configure?.initial ?? '')
+    setCountry('za')
     onEvidence(null)
   }
 
@@ -65,7 +67,7 @@ export default function LessonActivity({ exercise, depth, onEvidence }: {
         const records = await inspectHospital()
         if (!controller.signal.aborted) setAudit(records)
       } else if (configure) {
-        const outcome = await configure.run(input)
+        const outcome = await configure.run(input, country)
         if (!controller.signal.aborted) publish(outcome)
       }
     } catch (problem) {
@@ -87,6 +89,11 @@ export default function LessonActivity({ exercise, depth, onEvidence }: {
     <p className="academy-meta">Isolated fictional scenario</p>
     <ol>{exercise.instructions.map((step) => <li key={step}>{step}</li>)}</ol>
     {configure && <form onSubmit={(event) => { event.preventDefault(); void run() }}>
+      {exercise.id === 'economy' && <label className="academy-label">Country for the energy shock
+        <select value={country} onChange={(event) => setCountry(event.target.value === 'jp' ? 'jp' : 'za')}>
+          <option value="za">South Africa</option><option value="jp">Japan</option>
+        </select>
+      </label>}
       <label className="academy-label">{configure.label}
         {exercise.id === 'graph' ? <select value={input} onChange={(event) => setInput(event.target.value)}>
           <option value="B">B</option><option value="C">C</option>

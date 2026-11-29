@@ -9,9 +9,11 @@ import type { LearningProgress } from '../../lessons/types'
 import Lesson, { lessonPath } from './Lesson'
 import Orientation from './Orientation'
 import Glossary from './Glossary'
+import HistoricalScenarios from './HistoricalScenarios'
 import './academy.css'
 
 const Challenges = lazy(() => import('./Challenges'))
+const Comparisons = lazy(() => import('./Comparisons'))
 
 export default function Academy({ pathname, mainRef, session, onChange }: {
   pathname: string; mainRef: RefObject<HTMLElement | null>; session: LearningProgress | null; onChange: (next: LearningProgress) => void
@@ -26,7 +28,10 @@ export default function Academy({ pathname, mainRef, session, onChange }: {
   const requested = pathname.startsWith('/academy/lesson/') ? pathname.slice('/academy/lesson/'.length) : ''
   const lesson = lessonById.get(requested)
   const isGlossary = pathname === '/academy/glossary'
-  const isChallenges = pathname === '/academy/challenges'
+  const isChallenges = pathname === '/academy/challenges' || pathname.startsWith('/academy/challenges/')
+  const isComparisons = pathname === '/academy/compare' || pathname.startsWith('/academy/compare/')
+  const isHistory = pathname === '/academy/history'
+  const isHome = !requested && !isGlossary && !isChallenges && !isComparisons && !isHistory
   const next = recommendedLesson(progress)
   const resume = progress.lastLesson && !progress.completed.includes(progress.lastLesson) ? lessonById.get(progress.lastLesson) : next
   const recentlyExplored = progress.lastLesson ? lessonById.get(progress.lastLesson) : null
@@ -86,19 +91,25 @@ export default function Academy({ pathname, mainRef, session, onChange }: {
     <main ref={mainRef} id="workspace" tabIndex={-1} className="workspace academy-main">
       <header className="academy-heading">
         <p className="eyebrow"><GraduationCap size={17} aria-hidden="true" /> BLOCKVERSE Academy</p>
-        <h1 ref={heading} tabIndex={-1}>{lesson?.title ?? (requested ? 'Lesson unavailable' : isGlossary ? 'Glossary' : isChallenges ? 'Role challenges' : 'Learn by experimenting')}</h1>
-        {!requested && !isGlossary && !isChallenges && <p>Follow a learning path or choose a lesson. Exercises run in fictional scenarios.</p>}
+        <h1 ref={heading} tabIndex={-1}>{lesson?.title ?? (requested ? 'Lesson unavailable' : isGlossary ? 'Glossary' : isChallenges ? 'Role challenges'
+          : isComparisons ? 'Scenario comparison' : isHistory ? 'Historical scenarios' : 'Learn by experimenting')}</h1>
+        {isHome && <p>Follow a learning path or choose a lesson. Exercises run in fictional scenarios.</p>}
         <div className="academy-actions">
-          {(requested || isGlossary || isChallenges) && <Link to="/academy" className="text-link">Back to Academy</Link>}
+          {!isHome && <Link to="/academy" className="text-link">Back to Academy</Link>}
           {!isGlossary && <Link to="/academy/glossary" className="text-link">Open glossary</Link>}
           {!isChallenges && <Link to="/academy/challenges" className="text-link">Role challenges</Link>}
+          {!isComparisons && <Link to="/academy/compare" className="text-link">Compare scenarios</Link>}
+          {!isHistory && <Link to="/academy/history" className="text-link">Historical scenarios</Link>}
         </div>
       </header>
       {lesson ? <Lesson key={lesson.id} lesson={lesson} depth={progress.preference} attempts={progress.attempts.filter(({ quiz }) => quiz === lesson.quiz.id)}
         onAttempt={(attempt) => update(recordAttempt(progress, attempt))} />
         : isGlossary ? <Glossary depth={progress.preference} /> : isChallenges ? <Suspense fallback={<p role="status">Loading challenges…</p>}>
-          <Challenges history={progress.challenges} onResult={(result) => update(recordChallenge(progress, result))} depth={progress.preference} />
-        </Suspense> : !requested && <>
+          <Challenges key={pathname} starting={pathname.slice('/academy/challenges/'.length)} history={progress.challenges}
+            onResult={(result) => update(recordChallenge(progress, result))} depth={progress.preference} />
+        </Suspense> : isComparisons ? <Suspense fallback={<p role="status">Loading comparisons…</p>}>
+          <Comparisons key={pathname} selected={pathname.slice('/academy/compare/'.length)} />
+        </Suspense> : isHistory ? <HistoricalScenarios /> : isHome && <>
         <Orientation progress={progress} update={update} />
         <section className="panel academy-card academy-start">
           <div><h2>{resume ? progress.lastLesson === resume.id ? 'Continue learning' : 'Recommended starting lesson' : 'Catalogue completed'}</h2>

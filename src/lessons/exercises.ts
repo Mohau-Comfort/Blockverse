@@ -98,29 +98,31 @@ export function compareRoutes(outage: string): ExerciseResult {
   }
 }
 
-export async function compareEnergy(annualRate: number): Promise<ExerciseResult> {
+export async function compareEnergy(annualRate: number, country: 'za' | 'jp' = 'za'): Promise<ExerciseResult> {
   if (!Number.isInteger(annualRate) || annualRate < 0 || annualRate > 30) throw new Error('Use a whole policy rate between 0% and 30%.')
-  const opening = dispatchTrade(createEconomy(), 'au', 'za', 'coal', 30)
+  const opening = dispatchTrade(createEconomy(), 'au', country, 'coal', 30)
   let baseline = opening
-  let shock = addShock(opening, 'za', 'power', 'supplyBps', -8000, 3)
-  let policy = setMonetary(shock, 'za', 'fixed', annualRate * 100, 60, 0, 0)
+  let shock = addShock(opening, country, 'power', 'supplyBps', -8000, 3)
+  let policy = setMonetary(shock, country, opening.countries[country].fxMode, annualRate * 100, 60, 0, 0)
   for (let month = 0; month < 3; month++) {
     ;[baseline, shock, policy] = await Promise.all([baseline, shock, policy].map(advanceEconomy)) as [typeof baseline, typeof shock, typeof policy]
   }
-  const economies = [baseline, shock, policy].map((state) => state.countries.za)
+  const economies = [baseline, shock, policy].map((state) => state.countries[country])
   const reports = economies.map((economy) => economy.history.at(-1)!)
   const electricity = economies.map(({ markets }) => markets.power.produced)
   const [basePower, shockedPower] = electricity as [number, number, number]
   const report = (values: readonly (string | number)[]) => values.join(' / ')
   return {
-    completed: basePower > shockedPower && annualRate !== 6 && reports.every((snapshot) => snapshot.month === 3),
-    readings: [['Cases', 'Baseline / Shock / Shock + policy'], ['Electricity produced', report(electricity)], ['Real GDP', report(reports.map(({ real }) => zar(real)))],
+    completed: country === 'za' && basePower > shockedPower && annualRate !== 6 && reports.every((snapshot) => snapshot.month === 3),
+    readings: [['Country', opening.countries[country].country.name], ['Cases', 'Baseline / Shock / Shock + policy'],
+      ['Electricity produced', report(electricity)], ['Real GDP', report(reports.map(({ real }) => zar(real)))],
       ['Monthly CPI change', report(reports.map(({ inflationBps }) => pct(inflationBps)))],
       ['Unemployment', report(reports.map(({ unemploymentBps }) => pct(unemploymentBps)))],
       ['Booked coal shipment', report([baseline, shock, policy].map(({ shipments }) => shipments[0]?.status ?? 'Unavailable'))]],
     events: [...policy.events.map(({ message }) => message),
       ...policy.finance.world.events.filter(({ text }) => text.includes('toy pass-through')).map(({ text }) => text)],
-    explanation: 'The scenario changed electricity capacity directly. The rate change affects model demand after two months. Each branch starts from the same accounts and booked coal shipment. An unchanged shipment reflects those booking rules.',
+    explanation: 'The scenario changed electricity capacity directly. The rate change affects model demand after two months. Each branch starts from the same accounts and booked coal shipment. An unchanged shipment reflects those booking rules.'
+      + (country !== 'za' ? ' Choose South Africa to verify this lesson’s objective.' : ''),
     metrics: { basePower, shockedPower, unemployment: reports[2]!.unemploymentBps, baselineUnemployment: reports[1]!.unemploymentBps,
       inflation: reports[2]!.inflationBps, baselineInflation: reports[1]!.inflationBps, realOutput: Number(reports[2]!.real), baselineOutput: Number(reports[1]!.real) },
   }

@@ -68,10 +68,10 @@ function ChallengeRun({ id, history, onResult, depth }: {
   </>
 }
 
-export default function Challenges({ history, onResult, depth }: {
-  history: readonly ChallengeResult[]; onResult: (result: ChallengeResult) => void; depth: LearningPreference
+export default function Challenges({ history, onResult, depth, starting }: {
+  history: readonly ChallengeResult[]; onResult: (result: ChallengeResult) => void; depth: LearningPreference; starting: string
 }) {
-  const [selected, select] = useState(challenges[0]!.id)
+  const [selected, select] = useState(challengeById.has(starting) ? starting : challenges[0]!.id)
   return <>
     <label className="academy-label">Choose a role
       <select value={selected} onChange={(event) => select(event.target.value)}>

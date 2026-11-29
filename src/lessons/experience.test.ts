@@ -83,5 +83,7 @@ describe('Academy experience', () => {
     expect(explainRecentEvent('global-trade', 'South Africa oil shock scheduled.')).toContain('Advance the month')
     expect(explainRecentEvent('global-trade', 'Consumer prices rose unexpectedly.')).toBeNull()
     expect(explainRecentEvent('banking', 'Currency values changed.')).toBeNull()
+    expect(explainRecentEvent('blockchain', 'Tokyo rejected a block. COMMITMENT · Merkle root mismatch.')).toContain('rule named')
+    expect(explainRecentEvent('computer-science', 'Skipped stale queue entry for B.')).toContain('lazy heap')
   })
 })

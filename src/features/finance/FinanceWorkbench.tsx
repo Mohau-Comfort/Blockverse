@@ -25,9 +25,9 @@ const headings: Record<FinanceMode, { title: string; introduction: string }> = {
   inflation: { title: 'Inflation and Wealth', introduction: 'Compare what money can buy over time, from household expenses to saving, investing and borrowing.' },
 }
 
-export default function FinanceWorkbench({ mode, session, onChange, mainRef, onEvent, advanced }: {
+export default function FinanceWorkbench({ mode, session, onChange, mainRef, onEvent, advanced, paused = false }: {
   mode: FinanceMode; session: FinancialSimulation | null; onChange: (value: FinancialSimulation) => void
-  mainRef: RefObject<HTMLElement | null>; onEvent: (message: string) => void; advanced: boolean
+  mainRef: RefObject<HTMLElement | null>; onEvent: (message: string) => void; advanced: boolean; paused?: boolean
 }) {
   const [baseline] = useState(() => session ?? createSimulation())
   const simulation = session ?? baseline
@@ -65,7 +65,7 @@ export default function FinanceWorkbench({ mode, session, onChange, mainRef, onE
   }, [onChange, onEvent])
 
   useEffect(() => {
-    if (!running || busy) return
+    if (!running || busy || paused) return
     const timer = window.setInterval(() => {
       if (activeWorker.current) return
       try {
@@ -76,7 +76,7 @@ export default function FinanceWorkbench({ mode, session, onChange, mainRef, onE
       }
     }, 850 / speed)
     return () => window.clearInterval(timer)
-  }, [busy, commit, running, speed])
+  }, [busy, commit, paused, running, speed])
 
   const apply: FinanceAction = (action) => {
     if (activeWorker.current) return

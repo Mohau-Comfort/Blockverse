@@ -49,7 +49,7 @@ function Overview(props: ComponentProps<typeof GlobePanel>) {
         <h1 tabIndex={-1}>Explore the economy.<br /><span>Follow the money.</span></h1>
         <p>Understand the technology. Explore how money moves, how economies work, and how networks shape both.</p>
         <Link className="primary-button" to={modePath('money-network')}>Start simulation</Link>
-        <p className="intro-note">Preview the Global Money Network mission.</p>
+        <p className="intro-note"><Link className="text-link" to="/academy">Explore BLOCKVERSE Academy</Link></p>
       </header>
 
       <GlobePanel {...props} />
@@ -301,11 +301,11 @@ export function App() {
         ) : financeMode ? (
           <Suspense fallback={<main className="workspace" id="workspace" ref={main} tabIndex={-1}><p role="status">Loading the financial simulation…</p></main>}>
             <FinanceWorkbench key={`${financeMode}-${globeSession}`} mode={financeMode} mainRef={main} onEvent={logEvent}
-              session={financialSession} onChange={setFinancialSession} advanced={level === 'advanced'} />
+              session={financialSession} onChange={setFinancialSession} advanced={level === 'advanced'} paused={!!learningMode} />
           </Suspense>
         ) : Workbench ? (
           <Suspense fallback={<main className="workspace" id="workspace" ref={main} tabIndex={-1}><p role="status">Loading the laboratory…</p></main>}>
-            <Workbench key={`${mode?.id}-${globeSession}`} mainRef={main} onEvent={logEvent} advanced={level === 'advanced'} />
+            <Workbench key={`${mode?.id}-${globeSession}`} mainRef={main} onEvent={logEvent} advanced={level === 'advanced'} paused={!!learningMode} />
           </Suspense>
         ) : (
           <>

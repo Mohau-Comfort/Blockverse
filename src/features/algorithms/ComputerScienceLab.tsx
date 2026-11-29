@@ -19,10 +19,11 @@ import './lab.css'
 const labLayers = { ...defaultLayers, rotation: false }
 const speeds = [0.5, 1, 2, 4, 8, 16]
 
-function ComputerScienceLab({ mainRef, onEvent, advanced }: {
+function ComputerScienceLab({ mainRef, onEvent, advanced, paused = false }: {
   mainRef: RefObject<HTMLElement | null>
   onEvent: (text: string) => void
   advanced: boolean
+  paused?: boolean
 }) {
   const [workspace, setWorkspace] = useState<Workspace>('geographic')
   const [graphs, setGraphs] = useState(() => ({ geographic: createScenario('geographic'), custom: createScenario('custom') }))
@@ -67,10 +68,10 @@ function ComputerScienceLab({ mainRef, onEvent, advanced }: {
   useEffect(() => { heading.current?.focus() }, [])
 
   useEffect(() => {
-    if (!run || status !== 'playing') return
+    if (!run || status !== 'playing' || paused) return
     const timer = window.setTimeout(() => setPlayback((current) => advancePlayback(current, run, true)), 480 / speed)
     return () => window.clearTimeout(timer)
-  }, [run, status, position, speed])
+  }, [run, status, position, speed, paused])
 
   useEffect(() => {
     if (!run || !position || !step || (logged.current.run === run && logged.current.position === position)) return
