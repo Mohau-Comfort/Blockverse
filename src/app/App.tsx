@@ -10,6 +10,7 @@ import { GlobePanel } from '../components/globe/GlobePanel'
 import { cities, type ScenarioHub } from '../data/cities'
 import { defaultLayers, demoConnections, describeGlobeEvent, type GlobeEvent, type GlobeLayer } from '../data/globe'
 import { modes, type ModeId, type SimulationMode } from '../data/modes'
+import type { FinancialSimulation } from '../engine/finance/simulation'
 import {
   defaultLevel, learningLevels, readLearningLevel, resetSettings, saveLearningLevel,
   type LearningLevel,
@@ -29,6 +30,7 @@ const modeIcons: Record<ModeId, LucideIcon> = {
 const modePath = (id: ModeId) => `/modes/${id}`
 const ComputerScienceLab = lazy(() => import('../features/algorithms/ComputerScienceLab'))
 const CryptocurrencyLab = lazy(() => import('../features/cryptocurrency/CryptocurrencyLab'))
+const FinanceWorkbench = lazy(() => import('../features/finance/FinanceWorkbench'))
 const hubNames = Object.fromEntries(cities.map(({ id, name }) => [id, name]))
 
 function formatCoordinate(value: number, directions: [string, string]) {
@@ -143,6 +145,7 @@ function Inspector({
 }
 
 export function App() {
+  const [financialSession, setFinancialSession] = useState<FinancialSimulation | null>(null)
   const [level, setLevel] = useState(readLearningLevel)
   const [city, setCity] = useState<ScenarioHub>(cities[0])
   const [layers, setLayers] = useState(defaultLayers)
@@ -161,6 +164,7 @@ export function App() {
   const isAbout = pathname === '/about'
   const isLab = mode?.id === 'computer-science'
   const isCrypto = mode?.id === 'blockchain'
+  const financeMode = mode?.id === 'money-network' || mode?.id === 'banking' || mode?.id === 'inflation' ? mode.id : null
   const Workbench = isLab ? ComputerScienceLab : isCrypto ? CryptocurrencyLab : null
   const pageTitle = mode?.title ?? (isOverview ? 'Overview' : isAbout ? 'About' : 'Page not found')
 
@@ -198,6 +202,7 @@ export function App() {
   }
 
   function reset() {
+    setFinancialSession(null)
     resetSettings()
     setLevel(defaultLevel)
     setCity(cities[0])
@@ -222,8 +227,8 @@ export function App() {
         </Link>
         <div className="current-page">{pageTitle}</div>
         <div className="top-controls">
-          <span className={Workbench ? 'status status-lab' : 'status'}><span aria-hidden="true" /> {isCrypto ? 'BLOCK sandbox' : isLab ? 'Graph sandbox' : 'Simulation inactive'}</span>
-          {!Workbench && <div className="transport" aria-label="Simulation playback" role="group">
+          <span className={Workbench || financeMode ? 'status status-lab' : 'status'}><span aria-hidden="true" /> {financeMode ? 'Finance sandbox' : isCrypto ? 'BLOCK sandbox' : isLab ? 'Graph sandbox' : 'Simulation inactive'}</span>
+          {!Workbench && !financeMode && <div className="transport" aria-label="Simulation playback" role="group">
             <button type="button" disabled title="Playback coming soon" aria-label="Play or pause, coming soon"><Pause size={16} /></button>
             <button type="button" disabled title="Playback speed coming soon" aria-label="Speed 1 times, coming soon" className="mono">1×</button>
           </div>}
@@ -269,7 +274,12 @@ export function App() {
           <p className="sidebar-footer mono"><span aria-hidden="true" /> Browser sandbox</p>
         </aside>
 
-        {Workbench ? (
+        {financeMode ? (
+          <Suspense fallback={<main className="workspace" id="workspace" ref={main} tabIndex={-1}><p role="status">Loading the financial simulation…</p></main>}>
+            <FinanceWorkbench key={`${financeMode}-${globeSession}`} mode={financeMode} mainRef={main} onEvent={logEvent}
+              session={financialSession} onChange={setFinancialSession} advanced={level === 'advanced'} />
+          </Suspense>
+        ) : Workbench ? (
           <Suspense fallback={<main className="workspace" id="workspace" ref={main} tabIndex={-1}><p role="status">Loading the laboratory…</p></main>}>
             <Workbench key={`${mode?.id}-${globeSession}`} mainRef={main} onEvent={logEvent} advanced={level === 'advanced'} />
           </Suspense>
@@ -299,13 +309,13 @@ export function App() {
             </button>
           </h2>
           <div id="console-content" hidden={!consoleOpen}>
-            <div role="log" aria-label={isCrypto ? 'Blockchain activity' : isLab ? 'Laboratory activity' : 'Globe activity'}>
+            <div role="log" aria-label={financeMode ? 'Financial activity' : isCrypto ? 'Blockchain activity' : isLab ? 'Laboratory activity' : 'Globe activity'}>
               {events.length > 0 ? (
                 <ol className="console-events mono" reversed>
                   {[...events].reverse().map(({ id, text }) => <li key={id}>{text}</li>)}
                 </ol>
               ) : (
-                <p className="mono">{isCrypto ? 'Blockchain validation and consensus events will appear here.' : isLab ? 'Graph edits and algorithm steps will appear here.' : 'Globe interactions will appear here.'}</p>
+                <p className="mono">{financeMode ? 'Financial postings and settlement events will appear here.' : isCrypto ? 'Blockchain validation and consensus events will appear here.' : isLab ? 'Graph edits and algorithm steps will appear here.' : 'Globe interactions will appear here.'}</p>
               )}
             </div>
           </div>

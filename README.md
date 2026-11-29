@@ -2,7 +2,7 @@
 
 Explore the economy. Follow the money. Understand the technology.
 
-BLOCKVERSE is a browser-only educational lab inspired by a university Computer Science 3A supply-chain project. **Milestone 4 adds the BLOCK cryptocurrency laboratory.** The overview includes the Holographic Earth alongside the Computer Science and Cryptocurrency labs. The remaining modes preview planned missions.
+BLOCKVERSE is a browser-only educational lab inspired by a university Computer Science 3A supply-chain project. **Milestone 5 adds the shared financial simulation.** Global Money Network, Banking and Monetary Systems, and Inflation and Wealth join the Computer Science and BLOCK laboratories.
 
 ## Run locally
 
@@ -19,7 +19,7 @@ Open the local URL printed by Vite.
 | --- | --- |
 | `npm run lint` | Run ESLint, including React Hooks rules |
 | `npm run typecheck` | Check strict TypeScript |
-| `npm test` | Test settings, globe geometry, graph algorithms, and blockchain cryptography, consensus, and accounting |
+| `npm test` | Test settings, geography, graph algorithms, blockchain, and financial accounting and simulations |
 | `npm run build` | Check TypeScript and create the static `dist/` output |
 | `npm run preview` | Serve the production build locally |
 
@@ -30,6 +30,7 @@ Open the local URL printed by Vite.
 - `src/components/globe` contains the lazily loaded Three.js and React Three Fiber scene, pure projection helpers, and the interactive 2D map.
 - `src/engine/graph` contains the TypeScript adjacency-list graph, binary min-heap, algorithms, virtual-time propagation, and trace playback.
 - `src/engine/blockchain` contains the Web Crypto primitives, account ledger, signed mempool, PoW chain, network replicas, and isolated PoS and security models.
+- `src/engine/finance` contains the institutional ledgers, credit and policy rules, FX and settlement rails, tax and treasury models, and scenario clock.
 - `src/features/cryptocurrency` and `src/workers` contain the wallet and explorer UI, propagation visualisation, and explicitly started mining worker.
 - `src/features/algorithms` contains the graph editor, geographic and abstract views, and Developer Mode.
 - `src/styles` contains the theme, mobile navigation, and reduced-motion styles.
@@ -70,6 +71,22 @@ Open **Cryptocurrency** from the navigation. Use Alice to send BLOCK to Bob, min
 - Proof of Stake starts an isolated genesis and implements one signed, empty-block proposal per slot. Locked stake weights seeded proposer selection and signed votes. Offline stake remains in the quorum denominator. A verified wrong-parent proposal is eligible for slashing. Finalisation adds a fixed 5 BLOCK proposer reward. Slashing burns the penalty. The exercise uses a local quorum model with no forked stake chains or peer relay, and its rules differ from production Ethereum. [Ethereum proof-of-stake documentation](https://ethereum.org/developers/docs/consensus-mechanisms/pos/)
 - Laboratory wallets, network state, and experiment results are session-only. Leaving the lab, switching consensus, or using session reset clears the active sandbox and stops its worker. Use localhost or HTTPS for browser cryptography.
 
+## Financial systems
+
+The three finance modes share bank books, payments, policy, a virtual clock, and digital-rail inventories. Navigate between modes to inspect the same balances. A 30-day model month posts scheduled instalments, savings interest, and reserve remuneration once. Playback speed changes how quickly days elapse on screen. Resetting a seed restores the fictional starting state. The crisis exercise owns separate disposable books.
+
+- **Global Money Network.** Quote and submit a transfer from Naledi in Johannesburg to Aki in Tokyo. At the baseline, the fastest messaging route quotes JPY 79,280 for ZAR 10,000 plus ZAR 11.65 in charges. Submitted instructions reserve funds. Virtual time drives the route, receipt, and settlement. Failures release holds. Retrying the same reference returns the existing receipt. Reversals use the original booked amounts and require available funds.
+- **Banking and Monetary Systems.** Open accounts, move physical cash and deposits, fund loans, and inspect the payment schedule. The toy lending tests cover 35% affordability in matching currency, 12% equity to loans, an 8% liquid asset share, and a pricing margin. Central-bank policy activates after a configurable delay. Pressure scores are conditional scenario outputs. Reserve advances and repayments change the monetary base. QE and QT exchange existing ZAR government bonds for reserves at book value. Treasury collection, expenditures, bonds, and debt service use separate mirrored ledgers.
+- **Inflation and Wealth.** Compare compounded price changes, purchasing power, and different household spending baskets. Compare loan terms, contractual savings projections, and investment outcomes using a seed, volatility and fees. Configurable fictional personal brackets, VAT, and flat-rate tax examples support both fiat and digital-asset events. These figures are invented for teaching. Applicable tax law and circumstances determine actual liabilities.
+
+### Accounting and settlement assumptions
+
+- Fiat journals use integer minor units and balance within one institutional currency ledger. Interest, conversion and tax round to the nearest minor unit with ties away from zero. The fixed payment rounds upward and the final instalment clears the residual. JPY uses whole yen. FX quotes share one ZAR reference, and the deliberately inconsistent triangle experiment is isolated.
+- The correspondent model commits both currency legs against funded FX desk balances. The sender bank aggregates modeled route charges. Dijkstra chooses the illustrative route. Messaging and settlement have separate events and time assumptions. [Swift’s explanation of its messaging role](https://www.swift.com/about-us/who-we-are)
+- Compass Exchange uses a fixed fictional ZAR/BLOCK price. A Web Worker mines a real signed BLOCK transfer for the separate comparison chain. Both fiat and BLOCK snapshots commit only after validation. Its local one-confirmation exercise has no mining subsidy and uses the existing BLOCK engine. Anchor is a separate reserve-backed simulation. Token transfers preserve units, and issuance and redemption move actual simulated ZAR deposits. A stress can change the market quote and reduce backing independently.
+- Currency held by the public, commercial bank vaults, reserves, and deposits represent different claims. Toy broad money is outside-bank cash plus deposits. The simplified bank-run exercise uses funded insurance with a fictional ZAR 50,000 coverage limit and transfers the failed-bank claim to the fund. Reserve lending adds liquidity and debt. Funded recapitalisation raises equity. [Bank of England on money creation](https://www.bankofengland.co.uk/quarterly-bulletin/2014/q1/money-creation-in-the-modern-economy) · [Bank of England on asset purchases](https://www.bankofengland.co.uk/monetary-policy/quantitative-easing)
+- Developer Mode exposes journal postings, reconciliation, trial balances, event history and the implementation. The finance milestone covers calculators and conditional policy examples. Economy-wide inflation modelling and the full procurement and corruption laboratory remain later work.
+
 ## Static hosting
 
 For Vercel or Netlify, use `npm run build` as the build command and `dist` as the output directory. Routes use URL fragments, such as `/#/modes/money-network`, so direct navigation and refresh work on static hosting without rewrite rules. The hosting provider is still open.
@@ -82,7 +99,7 @@ See the [development progress log](docs/development-progress.md) for milestone d
 2. Holographic Earth with geographic assets, accessible controls, and a 2D fallback (implemented)
 3. Graph engine and Computer Science Laboratory (implemented)
 4. Blockchain engine, explorer, and cryptocurrency laboratory (implemented)
-5. Global Money Network and Corruption Lab
+5. Financial systems across Global Money Network, Banking and Monetary Systems, and Inflation and Wealth (implemented to the Milestone 5 brief)
 6. Economics and banking
 7. Trade, supply chain, missions, and shared world
 8. Public release verification and deployment
