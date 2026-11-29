@@ -16,3 +16,6 @@ export const cities = [
   { id: 'sin', name: 'Singapore', country: 'Singapore', currency: 'SGD', latitude: 1.3521, longitude: 103.8198 },
   { id: 'tyo', name: 'Tokyo', country: 'Japan', currency: 'JPY', latitude: 35.6762, longitude: 139.6503 },
 ] as const satisfies readonly [SimulationCity, ...SimulationCity[]]
+
+export type ScenarioHub = (typeof cities)[number]
+export type CityId = ScenarioHub['id']

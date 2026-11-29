@@ -46,9 +46,9 @@ svg { flex: none; vertical-align: middle; }
   padding: 0.65rem 1rem;
   background: var(--cyan);
   color: var(--canvas);
-  transform: translateY(-150%);
+  clip-path: inset(50%);
 }
-.skip-link:focus { transform: none; }
+.skip-link:focus { clip-path: none; }
 
 .app-shell {
   min-height: 100vh;
@@ -220,40 +220,6 @@ svg { flex: none; vertical-align: middle; }
   border-radius: 0.82rem;
   background: linear-gradient(145deg, #102034e8, #0b1727f5);
 }
-.earth-frame { overflow: hidden; background: #081421; }
-.figure-heading, .earth-frame figcaption {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.65rem;
-  padding: 0.75rem 0.95rem;
-  color: #c3d4e6;
-  font-size: 0.875rem;
-}
-.figure-heading > span:first-child { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 650; }
-.figure-heading svg { color: var(--cyan); }
-.figure-status { color: var(--muted); font-size: 0.75rem; }
-.earth-art {
-  display: grid;
-  place-items: center;
-  height: clamp(15rem, min(34vw, calc(100svh - 37rem)), 26rem);
-  background: #040d16;
-}
-.earth-art img {
-  display: block;
-  width: auto;
-  max-width: 100%;
-  height: 100%;
-  min-height: 0;
-  object-fit: contain;
-  mask-image: linear-gradient(to right, transparent, #000 11%, #000 89%, transparent);
-}
-.earth-frame figcaption {
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 0.78rem;
-}
-
 .content-page { min-height: 22rem; padding: clamp(1.2rem, 3vw, 2.4rem); }
 .content-page h1 { font-size: clamp(2rem, 3.2vw, 3.3rem); }
 .content-page p + p { margin-top: 0.8rem; }
@@ -299,6 +265,16 @@ svg { flex: none; vertical-align: middle; }
   font-size: 0.875rem;
 }
 .city-detail .mono { color: var(--muted); font-size: 0.78rem; }
+.hub-links {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 0.3rem 0.6rem;
+  margin: 0.55rem 0 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.hub-links dd { margin: 0; color: #c5d5e7; }
 .segmented { display: flex; gap: 0.25rem; margin-top: 0.65rem; padding: 0.25rem; border: 1px solid var(--line); border-radius: 0.45rem; background: #081522; }
 .segmented label {
   position: relative;
@@ -333,6 +309,17 @@ svg { flex: none; vertical-align: middle; }
 .console button > svg { color: var(--cyan); }
 .console-count { margin-left: auto; color: var(--muted); font-size: 0.75rem; }
 .console p { padding: 0.7rem 0.9rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.78rem; line-height: 1.45; }
+.console-events {
+  max-height: 9rem;
+  margin: 0;
+  overflow-y: auto;
+  padding: 0.6rem 1rem 0.6rem 2.4rem;
+  border-top: 1px solid var(--line);
+  color: #c5d5e7;
+  font-size: 0.78rem;
+  line-height: 1.65;
+}
+.console-events li::marker { color: var(--muted); }
 
 @media (max-width: 69rem) {
   .workspace-layout { grid-template-columns: 13rem minmax(0, 1fr) 15rem; gap: 1rem; padding-right: 1rem; }

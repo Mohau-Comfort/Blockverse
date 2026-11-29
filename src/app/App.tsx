@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type ComponentProps } from 'react'
 import {
   Activity, ArrowLeftRight, Box, ChartNoAxesCombined, ChevronDown, ChevronRight,
   CircleHelp, CodeXml, Globe2, Landmark, LayoutGrid, Menu, Network,
@@ -6,9 +6,10 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { Link, NavLink, useLocation } from 'react-router'
-import { cities, type SimulationCity } from '../data/cities'
+import { GlobePanel } from '../components/globe/GlobePanel'
+import { cities, type ScenarioHub } from '../data/cities'
+import { defaultLayers, demoConnections, describeGlobeEvent, type GlobeEvent, type GlobeLayer } from '../data/globe'
 import { modes, type ModeId, type SimulationMode } from '../data/modes'
-import earthPreview from '../assets/earth-preview.jpg'
 import {
   defaultLevel, learningLevels, readLearningLevel, resetSettings, saveLearningLevel,
   type LearningLevel,
@@ -26,12 +27,13 @@ const modeIcons: Record<ModeId, LucideIcon> = {
 }
 
 const modePath = (id: ModeId) => `/modes/${id}`
+const hubNames = Object.fromEntries(cities.map(({ id, name }) => [id, name]))
 
 function formatCoordinate(value: number, directions: [string, string]) {
   return `${Math.abs(value).toFixed(4)}° ${directions[value < 0 ? 1 : 0]}`
 }
 
-function Overview() {
+function Overview(props: ComponentProps<typeof GlobePanel>) {
   return (
     <>
       <header className="intro">
@@ -42,16 +44,7 @@ function Overview() {
         <p className="intro-note">Preview the Global Money Network mission.</p>
       </header>
 
-      <figure className="earth-frame panel">
-        <div className="figure-heading">
-          <span><Globe2 size={16} /> World overview</span>
-          <span className="mono figure-status">Static preview</span>
-        </div>
-        <div className="earth-art">
-          <img src={earthPreview} alt="" width={1536} height={1024} />
-        </div>
-        <figcaption>Illustrative Earth preview · {cities.length} scenario hubs in the city inspector</figcaption>
-      </figure>
+      <GlobePanel {...props} />
     </>
   )
 }
@@ -80,8 +73,8 @@ function About() {
       <p>The browser lab develops those ideas into hands-on lessons about money, economies, and computing, with South African and international examples.</p>
       <div className="mission">
         <h2>Using the lab</h2>
-        <p>Choose a mode to preview its planned mission. Use the inspector to switch between plain-language and technical descriptions or explore the sample city dataset.</p>
-        <p>Scenario hubs are fictional. Their locations use approximate coordinates for real cities.</p>
+        <p>Explore six hubs on the Holographic Earth or in its 2D map. Choose a mode to preview its planned mission and use the inspector to switch between plain-language and technical descriptions.</p>
+        <p>Hubs and their demo connections are simulated. Hub locations use approximate coordinates for real cities.</p>
       </div>
       <Link className="text-link" to="/">Return to overview</Link>
     </article>
@@ -89,19 +82,23 @@ function About() {
 }
 
 function Inspector({
-  city, onCityChange, level, onLevelChange,
+  city, onCityChange, level, onLevelChange, showConnections,
 }: {
-  city: SimulationCity
-  onCityChange: (city: SimulationCity) => void
+  city: ScenarioHub
+  onCityChange: (city: ScenarioHub) => void
   level: LearningLevel
   onLevelChange: (level: LearningLevel) => void
+  showConnections: boolean
 }) {
+  const inbound = demoConnections.filter(({ to }) => to === city.id).map(({ from }) => hubNames[from])
+  const outbound = demoConnections.filter(({ from }) => from === city.id).map(({ to }) => hubNames[to])
+
   return (
     <aside className="inspector" aria-label="Inspector">
       <section className="panel inspector-panel">
         <header className="section-heading">
           <div className="heading-icon"><Network size={19} /></div>
-          <div><h2>Scenario hubs</h2><p>Fictional network dataset</p></div>
+          <div><h2>Scenario hubs</h2><p>Simulated network</p></div>
         </header>
         <fieldset className="city-list">
           <legend className="sr-only">Select a scenario hub</legend>
@@ -115,8 +112,14 @@ function Inspector({
           ))}
         </fieldset>
         <div className="city-detail" aria-live="polite" aria-atomic="true">
-          <span>{city.country}</span>
+          <span>{city.country} <span className="mono">· {city.currency}</span></span>
           <span className="mono">{formatCoordinate(city.latitude, ['N', 'S'])}, {formatCoordinate(city.longitude, ['E', 'W'])}</span>
+          {showConnections && (
+            <dl className="hub-links">
+              <dt>Demo links from</dt><dd>{inbound.join(', ') || 'None'}</dd>
+              <dt>Demo links to</dt><dd>{outbound.join(', ') || 'None'}</dd>
+            </dl>
+          )}
         </div>
       </section>
 
@@ -139,7 +142,11 @@ function Inspector({
 
 export function App() {
   const [level, setLevel] = useState(readLearningLevel)
-  const [city, setCity] = useState<SimulationCity>(cities[0])
+  const [city, setCity] = useState<ScenarioHub>(cities[0])
+  const [layers, setLayers] = useState(defaultLayers)
+  const [globeSession, setGlobeSession] = useState(0)
+  const [events, setEvents] = useState<{ id: number; event: GlobeEvent }[]>([])
+  const eventId = useRef(0)
   const [consoleOpen, setConsoleOpen] = useState(true)
   const [navOpen, setNavOpen] = useState(false)
   const [announcement, setAnnouncement] = useState('')
@@ -166,10 +173,30 @@ export function App() {
     setAnnouncement('')
   }
 
+  const logGlobeEvent = useCallback((event: GlobeEvent) => {
+    const entry = { id: ++eventId.current, event }
+    setEvents((previous) => [...previous.slice(-23), entry])
+  }, [])
+
+  function selectCity(hub: ScenarioHub) {
+    if (hub.id === city.id) return
+    setCity(hub)
+    if (isOverview) logGlobeEvent({ type: 'city-selected', name: hub.name })
+  }
+
+  function toggleLayer(layer: GlobeLayer) {
+    const enabled = !layers[layer]
+    setLayers({ ...layers, [layer]: enabled })
+    logGlobeEvent({ type: 'layer-changed', layer, enabled })
+  }
+
   function reset() {
     resetSettings()
     setLevel(defaultLevel)
     setCity(cities[0])
+    setLayers(defaultLayers)
+    setEvents([])
+    setGlobeSession((session) => session + 1)
     setConsoleOpen(true)
     setNavOpen(false)
     setAnnouncement('Session settings reset.')
@@ -236,7 +263,9 @@ export function App() {
         </aside>
 
         <main className="workspace" id="workspace" ref={main} tabIndex={-1}>
-          {isOverview ? <Overview /> : isAbout ? <About /> : mode ? <ModePreview mode={mode} level={level} /> : (
+          {isOverview ? (
+            <Overview key={globeSession} city={city} layers={layers} onSelect={selectCity} onToggle={toggleLayer} onEvent={logGlobeEvent} />
+          ) : isAbout ? <About /> : mode ? <ModePreview mode={mode} level={level} /> : (
             <section className="content-page panel">
               <h1 tabIndex={-1}>Page not found</h1>
               <p>Choose a mode from the navigation or return to the overview.</p>
@@ -245,18 +274,26 @@ export function App() {
           )}
         </main>
 
-        <Inspector city={city} onCityChange={setCity} level={level} onLevelChange={changeLevel} />
+        <Inspector city={city} onCityChange={selectCity} level={level} onLevelChange={changeLevel} showConnections={isOverview} />
 
         <section className="panel console" aria-labelledby="console-title">
           <h2 id="console-title">
             <button type="button" aria-controls="console-content" aria-expanded={consoleOpen} onClick={() => setConsoleOpen(!consoleOpen)}>
               <Terminal size={17} /> Event console
-              <span className="console-count mono">0 events</span>
+              <span className="console-count mono">{events.length} {events.length === 1 ? 'event' : 'events'}</span>
               {consoleOpen ? <ChevronDown size={17} /> : <ChevronRight size={17} />}
             </button>
           </h2>
           <div id="console-content" hidden={!consoleOpen}>
-            <p className="mono">Simulation events will appear here when a mode is available.</p>
+            <div role="log" aria-label="Globe activity">
+              {events.length > 0 ? (
+                <ol className="console-events mono" reversed>
+                  {[...events].reverse().map(({ id, event }) => <li key={id}>{describeGlobeEvent(event)}</li>)}
+                </ol>
+              ) : (
+                <p className="mono">Globe interactions will appear here.</p>
+              )}
+            </div>
           </div>
         </section>
       </div>
