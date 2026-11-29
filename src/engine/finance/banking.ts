@@ -50,6 +50,12 @@ const banks: readonly CommercialBank[] = [
   { id: 'lumen', name: 'Lumen Bank', currency: 'EUR', hub: 'lon' },
   { id: 'crown', name: 'Crownbank', currency: 'GBP', hub: 'lon' },
   { id: 'jade', name: 'Jade Bank', currency: 'CNY', hub: 'sin' },
+  { id: 'indigo', name: 'Indigo Bank', currency: 'INR', hub: 'sin' },
+  { id: 'verda', name: 'Verda Bank', currency: 'BRL', hub: 'nyc' },
+  { id: 'polaris', name: 'Polaris Bank', currency: 'RUB', hub: 'lon' },
+  { id: 'dune', name: 'Dune Bank', currency: 'SAR', hub: 'dxb' },
+  { id: 'lagoon', name: 'Lagoon Bank', currency: 'NGN', hub: 'jnb' },
+  { id: 'coral', name: 'Coral Bank', currency: 'AUD', hub: 'sin' },
 ]
 const customerSeeds = [
   { id: 'naledi', name: 'Naledi', kind: 'household', monthlyIncome: 3_500_000n, incomeCurrency: 'ZAR' },

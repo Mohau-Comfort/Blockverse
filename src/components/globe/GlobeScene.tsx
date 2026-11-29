@@ -6,14 +6,13 @@ import {
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import boundaryMap from '../../assets/geography/natural-earth-boundaries.png'
 import landMap from '../../assets/geography/natural-earth-land.png'
-import { cities, type CityId } from '../../data/cities'
+import { cities } from '../../data/cities'
 import { globePoint, routes, type GlobeRoute } from './globeGeometry'
 import type { GlobeSceneProps } from './GlobePanel'
 
 const home = globePoint({ latitude: 18, longitude: 24 }, 3.65)
 const cameraConfig = { position: home, fov: 41, near: 0.1, far: 20 }
 const cameraHome = new Vector3(...home)
-const markerPositions = cities.map((hub) => new Vector3(...globePoint(hub, 1.01)))
 const maxDistance = 6.8
 const minDistance = 1.85
 
@@ -287,7 +286,7 @@ function CameraRig({ city, cameraCommand, active, motion, rotation, onOrbit }: G
   const orbit = useRef<OrbitControls | null>(null)
   const destination = useRef<Vector3 | null>(null)
   const zoomTarget = useRef<number | null>(null)
-  const selection = useRef<CityId>(cities[0].id)
+  const selection = useRef<string>(cities[0].id)
   const userOrbit = useRef(false)
   const manualUntil = useRef(0)
   const vectors = useMemo(() => ({ start: new Vector3(), inputStart: new Vector3(), turn: new Quaternion(), step: new Quaternion() }), [])
@@ -402,11 +401,12 @@ function CameraRig({ city, cameraCommand, active, motion, rotation, onOrbit }: G
   return null
 }
 
-function ProjectedMarkers({ markers }: Pick<GlobeSceneProps, 'markers'>) {
+function ProjectedMarkers({ markers, hubs }: Pick<GlobeSceneProps, 'markers' | 'hubs'>) {
   const projected = useMemo(() => new Vector3(), [])
+  const markerPositions = useMemo(() => hubs.map((hub) => new Vector3(...globePoint(hub, 1.01))), [hubs])
   useFrame(({ camera, size }) => {
     camera.updateMatrixWorld()
-    cities.forEach((hub, index) => {
+    hubs.forEach((hub, index) => {
       const marker = markers.current.get(hub.id)
       const position = markerPositions[index]
       if (!marker || !position) return
@@ -446,7 +446,7 @@ function SceneContent(props: GlobeSceneProps) {
       <CameraRig {...props} />
       <EarthSurface boundaries={layers.boundaries} />
       {layers.connections && <SceneConnections network={props.network} active={active} motion={motion} />}
-      {layers.nodes && <ProjectedMarkers markers={props.markers} />}
+      {layers.nodes && <ProjectedMarkers markers={props.markers} hubs={props.hubs} />}
     </>
   )
 }

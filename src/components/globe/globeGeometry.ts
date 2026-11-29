@@ -1,4 +1,4 @@
-import { cities } from '../../data/cities'
+import { cities, type SimulationCity } from '../../data/cities'
 import { demoConnections } from '../../data/globe'
 
 export type Point3 = [number, number, number]
@@ -63,8 +63,8 @@ export function mapArcPath(points: Point3[]): string {
 
 export interface GlobeRoute {
   id: string
-  from: (typeof cities)[number]
-  to: (typeof cities)[number]
+  from: SimulationCity
+  to: SimulationCity
   points: Point3[]
   directed: boolean
   available: boolean

@@ -3,7 +3,7 @@ import {
   type ReactNode, type RefObject,
 } from 'react'
 import { Focus, Globe2, Minus, Plus } from 'lucide-react'
-import { cities, type CityId, type ScenarioHub } from '../../data/cities'
+import { cities, type ScenarioHub, type SimulationCity } from '../../data/cities'
 import { layerLabels, type CameraAction, type GlobeEvent, type GlobeLayer, type GlobeLayers } from '../../data/globe'
 import { GlobeMap, HubMarker } from './GlobeMap'
 import type { GlobeNetwork } from './globeNetwork'
@@ -49,10 +49,11 @@ export interface CameraCommand {
 }
 
 export interface GlobeSceneProps {
-  city: ScenarioHub
+  city: SimulationCity
+  hubs: readonly SimulationCity[]
   layers: GlobeLayers
   cameraCommand: CameraCommand | null
-  markers: RefObject<Map<CityId, HTMLButtonElement>>
+  markers: RefObject<Map<string, HTMLButtonElement>>
   active: boolean
   motion: boolean
   rotation: boolean
@@ -62,14 +63,21 @@ export interface GlobeSceneProps {
   network?: GlobeNetwork
 }
 
-export function GlobePanel({ city, layers, onSelect, onToggle, onEvent, network }: {
-  city: ScenarioHub
+interface GlobePanelProps<Hub extends SimulationCity> {
+  city: Hub
   layers: GlobeLayers
-  onSelect: (city: ScenarioHub) => void
+  onSelect: (city: Hub) => void
   onToggle: (layer: GlobeLayer) => void
   onEvent: (event: GlobeEvent) => void
   network?: GlobeNetwork
-}) {
+}
+
+export function GlobePanel(props: GlobePanelProps<ScenarioHub>) {
+  return <GeographicGlobePanel {...props} hubs={cities} />
+}
+
+export function GeographicGlobePanel<Hub extends SimulationCity>({ city, hubs, layers, onSelect, onToggle, onEvent, network }:
+  GlobePanelProps<Hub> & { hubs: readonly Hub[] }) {
   const [mapMode, setMapMode] = useState(false)
   const [failure, setFailure] = useState('')
   const [ready, setReady] = useState(false)
@@ -78,7 +86,7 @@ export function GlobePanel({ city, layers, onSelect, onToggle, onEvent, network 
   const [hovered, setHovered] = useState(false)
   const [cameraCommand, setCameraCommand] = useState<CameraCommand | null>(null)
   const stage = useRef<HTMLDivElement>(null)
-  const markers = useRef(new Map<CityId, HTMLButtonElement>())
+  const markers = useRef(new Map<string, HTMLButtonElement>())
   const motion = !useSyncExternalStore(subscribeToMotion, reducedMotion, () => true)
   const usingMap = mapMode || Boolean(failure)
   const canOrbit = ready && !usingMap
@@ -151,13 +159,13 @@ export function GlobePanel({ city, layers, onSelect, onToggle, onEvent, network 
         }}
       >
         {usingMap ? (
-          <GlobeMap city={city} layers={layers} onSelect={onSelect} network={network} />
+          <GlobeMap city={city} hubs={hubs} layers={layers} onSelect={onSelect} network={network} />
         ) : (
           <>
             <SceneErrorBoundary onFailure={onFailure}>
               <Suspense fallback={null}>
                 <GlobeScene
-                  city={city} layers={layers} cameraCommand={cameraCommand} markers={markers}
+                  city={city} hubs={hubs} layers={layers} cameraCommand={cameraCommand} markers={markers}
                   active={active} motion={motion} rotation={layers.rotation && !stopRotation}
                   onReady={onReady} onFailure={onFailure} onOrbit={onOrbit}
                   network={network}
@@ -166,7 +174,7 @@ export function GlobePanel({ city, layers, onSelect, onToggle, onEvent, network 
             </SceneErrorBoundary>
             {layers.nodes && (
               <div className="globe-markers">
-                {cities.map((hub) => (
+                {hubs.map((hub) => (
                   <HubMarker
                     key={hub.id} hub={hub} selected={city.id === hub.id} onSelect={onSelect}
                     onHover={setHovered}
@@ -212,10 +220,11 @@ export function GlobePanel({ city, layers, onSelect, onToggle, onEvent, network 
       <figcaption>
         <div className="globe-legend">
           <span><i className="legend-hub" /> Simulated hub</span>
-          <span><i className="legend-link" /> {network ? 'Graph edge' : 'Demo connection'}</span>
+          <span><i className="legend-link" /> {network?.purpose === 'trade' ? 'Shipment leg' : network ? 'Graph edge' : 'Demo connection'}</span>
           {network?.activity
             ? <span className={network.activity === 'block' ? 'legend-path' : 'legend-active'}>Relaying a {network.activity}</span>
             : network?.purpose === 'propagation' ? <span>Peer-to-peer propagation</span>
+              : network?.purpose === 'trade' ? <span className="legend-path">Selected shipment route</span>
               : network && <><span className="legend-active">Active edge</span><span className="legend-path">Shortest path</span></>}
         </div>
         <p id="globe-help">{usingMap

@@ -9,7 +9,10 @@ export interface FxMarket {
 }
 
 export function createFx(): FxMarket {
-  return { mode: 'floating', spread: 90, history: [], quotes: { ZAR: 1_000_000n, USD: 50_000n, EUR: 45_000n, GBP: 40_000n, JPY: 8_000_000n, CNY: 360_000n } }
+  return { mode: 'floating', spread: 90, history: [], quotes: {
+    ZAR: 1_000_000n, USD: 50_000n, EUR: 45_000n, GBP: 40_000n, JPY: 8_000_000n, CNY: 360_000n,
+    INR: 4_000_000n, BRL: 240_000n, RUB: 4_800_000n, SAR: 190_000n, NGN: 65_000_000n, AUD: 75_000n,
+  } }
 }
 
 export function rateFor(market: FxMarket, base: CurrencyCode, quote: CurrencyCode): ExchangeRate {

@@ -2,7 +2,7 @@ export interface SimulationCity {
   id: string
   name: string
   country: string
-  currency: 'ZAR' | 'GBP' | 'USD' | 'AED' | 'SGD' | 'JPY'
+  currency: string
   latitude: number
   longitude: number
 }

@@ -2,7 +2,7 @@
 
 Explore the economy. Follow the money. Understand the technology.
 
-BLOCKVERSE is a browser-only educational lab inspired by a university Computer Science 3A supply-chain project. **Milestone 5 adds the shared financial simulation.** Global Money Network, Banking and Monetary Systems, and Inflation and Wealth join the Computer Science and BLOCK laboratories.
+BLOCKVERSE is a browser-only educational lab inspired by a university Computer Science 3A supply-chain project. **Milestone 6 adds a global economy sandbox** with fictional country profiles, connected markets, trade and policy experiments.
 
 ## Run locally
 
@@ -19,7 +19,7 @@ Open the local URL printed by Vite.
 | --- | --- |
 | `npm run lint` | Run ESLint, including React Hooks rules |
 | `npm run typecheck` | Check strict TypeScript |
-| `npm test` | Test settings, geography, graph algorithms, blockchain, and financial accounting and simulations |
+| `npm test` | Test settings, geography, graph algorithms, blockchain, finance and the world economy |
 | `npm run build` | Check TypeScript and create the static `dist/` output |
 | `npm run preview` | Serve the production build locally |
 
@@ -31,6 +31,7 @@ Open the local URL printed by Vite.
 - `src/engine/graph` contains the TypeScript adjacency-list graph, binary min-heap, algorithms, virtual-time propagation, and trace playback.
 - `src/engine/blockchain` contains the Web Crypto primitives, account ledger, signed mempool, PoW chain, network replicas, and isolated PoS and security models.
 - `src/engine/finance` contains the institutional ledgers, credit and policy rules, FX and settlement rails, tax and treasury models, and scenario clock.
+- `src/engine/economics` contains country profiles, commodity production, GDP and CPI accounting, fiscal and labour dynamics, and trade orchestration. `src/features/economics` connects the engine to the existing layout, globe and event console.
 - `src/features/cryptocurrency` and `src/workers` contain the wallet and explorer UI, propagation visualisation, and explicitly started mining worker.
 - `src/features/algorithms` contains the graph editor, geographic and abstract views, and Developer Mode.
 - `src/styles` contains the theme, mobile navigation, and reduced-motion styles.
@@ -85,7 +86,23 @@ The three finance modes share bank books, payments, policy, a virtual clock, and
 - The correspondent model commits both currency legs against funded FX desk balances. The sender bank aggregates modeled route charges. Dijkstra chooses the illustrative route. Messaging and settlement have separate events and time assumptions. [Swift’s explanation of its messaging role](https://www.swift.com/about-us/who-we-are)
 - Compass Exchange uses a fixed fictional ZAR/BLOCK price. A Web Worker mines a real signed BLOCK transfer for the separate comparison chain. Both fiat and BLOCK snapshots commit only after validation. Its local one-confirmation exercise has no mining subsidy and uses the existing BLOCK engine. Anchor is a separate reserve-backed simulation. Token transfers preserve units, and issuance and redemption move actual simulated ZAR deposits. A stress can change the market quote and reduce backing independently.
 - Currency held by the public, commercial bank vaults, reserves, and deposits represent different claims. Toy broad money is outside-bank cash plus deposits. The simplified bank-run exercise uses funded insurance with a fictional ZAR 50,000 coverage limit and transfers the failed-bank claim to the fund. Reserve lending adds liquidity and debt. Funded recapitalisation raises equity. [Bank of England on money creation](https://www.bankofengland.co.uk/quarterly-bulletin/2014/q1/money-creation-in-the-modern-economy) · [Bank of England on asset purchases](https://www.bankofengland.co.uk/monetary-policy/quantitative-easing)
-- Developer Mode exposes journal postings, reconciliation, trial balances, event history and the implementation. The finance milestone covers calculators and conditional policy examples. Economy-wide inflation modelling and the full procurement and corruption laboratory remain later work.
+- Developer Mode exposes journal postings, reconciliation, trial balances, event history and the implementation. The finance modes cover standalone calculators and conditional policy examples. The world sandbox uses its market CPI to measure purchasing power.
+
+## Global economy sandbox
+
+Open **Global Trade & Sanctions**. Choose an economy, advance the 30-day virtual clock, and compare its output, prices and employment with the other 12 fictional profiles. The globe uses approximate city-centre coordinates and existing Natural Earth layers. Locations and currency names serve as geographic context. Populations, market prices, institutions, trade agreements, balances and policy outcomes are scenario inputs and outputs.
+
+1. In **Markets**, compare the supply and demand curves, set price controls or edit a recipe. Apply a commodity shock and advance the clock to see the change in production, stock and prices.
+2. In **Trade and restrictions**, quote a shipment of South African platinum to Japan. Inspect the logistics path and costs before dispatch. Advance to delivery to see paired exports and imports, then repeat with a tariff, quota or fictional restriction.
+3. In **Policy and labour**, change taxes, purchases, transfers, hiring response or monetary settings. Germany and France share the model’s EUR policy rate and currency quote. The CPI shown in country indicators deflates the purchasing-power example.
+
+### Model assumptions and limits
+
+- **Production and GDP.** The engine posts monthly `C + I + G + X − M` using final uses and net inventory change. Intermediate inputs reduce inventory or available service output. Government purchases include public services and infrastructure inputs. Transfers, asset trades and loan issuance are financial flows. A fixed starting price for each product values real GDP. Nominal GDP uses closing model prices and a common ZAR reference. Bilateral trade uses the dispatch invoice and an inventory valuation adjustment that keeps trade prices from creating artificial production. GDP records a period’s output. Debt represents an outstanding stock. The model omits national wealth and the current account. [BEA expenditure approach](https://www.bea.gov/news/blog/2025-06-03/expenditures-approach-measuring-gdp)
+- **Markets, prices and work.** Prices approach a bounded cost and demand anchor with a maximum 18% adjustment per month before binding price controls. Recipes consume intermediate goods in order and electricity cannot be carried forward. The fixed consumer basket weights wheat 18%, maize 14%, electricity 18%, transport 20% and housing 30%. Labour responses move gradually toward a target based on output growth and productivity. Unemployment is measured against the labour force. Recruitment gaps are a proxy for unfilled jobs and occupational matching is outside the model. [ILOSTAT labour force statistics](https://ilostat.ilo.org/databases/lfs/description/)
+- **Trade and settlement.** The graph uses illustrative great-circle cost and latency weights. The importer reserves invoice funds and charges in its home currency. Goods leave available stock at dispatch and remain owned by the exporter in transit. Delivery, payment and both trade entries occur at the same monthly close. Rejected orders release the reservation and return stock. The world uses the existing finance engine, its own bank books and clock, and the blockchain engine’s SHA-256 and Merkle code for receipt commitments. A digest records a model receipt and cannot establish that physical goods were delivered. Trade diversion is tested by comparing permitted suppliers. The workspace uses manually booked orders and has no automatic global trade optimiser.
+- **Tariffs, restrictions and reserves.** The importer pays quoted duties. The exporter concession, demand response and price effect are simplified assumptions. Restrictions act on the trade parties and can be scoped to products, sectors or banks. The food exemption affects fictional wheat and maize orders. A bilateral asset freeze restricts payments and leaves ownership intact. Exchange quotes use one ZAR reference and move by at most 7% per close under the floating rule. Managed settings use USD reserves to damp the movement. Currency depreciation changes a relative currency price. CPI measures the price of the domestic model basket. The USD is widely used for invoicing, reserves and funding. The sandbox also settles in other currencies. [United Nations humanitarian exemption resolution](https://mandates.un.org/mandate/S/RES/2664%282022%29) · [BIS on the international use of currencies](https://www.bis.org/publications/qr-202406/international-finance-through-lens-bis-statistics-global-reach-currencies)
+- **Fiscal accounts and session scope.** The fiscal ledger uses local currency and double-entry postings. A GDP-based tax proxy, duties, public purchases, transfers and bond interest determine the budget balance. Cash shortfalls trigger funding at par. Surpluses retire principal. Debt-to-GDP uses the latest month annualised. Sovereign books model aggregate cash flows and have no bond market, debt maturity ladder or individual household counterparties. The world has a 120-month horizon and resets from the top bar. Other labs keep their own session. Full procurement and supply-chain lessons remain pending.
 
 ## Static hosting
 
@@ -100,6 +117,6 @@ See the [development progress log](docs/development-progress.md) for milestone d
 3. Graph engine and Computer Science Laboratory (implemented)
 4. Blockchain engine, explorer, and cryptocurrency laboratory (implemented)
 5. Financial systems across Global Money Network, Banking and Monetary Systems, and Inflation and Wealth (implemented to the Milestone 5 brief)
-6. Economics and banking
+6. Global economy sandbox, markets, trade settlement and policy experiments (implemented scope recorded in the progress log)
 7. Trade, supply chain, missions, and shared world
 8. Public release verification and deployment

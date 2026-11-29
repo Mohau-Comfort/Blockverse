@@ -31,6 +31,7 @@ const modePath = (id: ModeId) => `/modes/${id}`
 const ComputerScienceLab = lazy(() => import('../features/algorithms/ComputerScienceLab'))
 const CryptocurrencyLab = lazy(() => import('../features/cryptocurrency/CryptocurrencyLab'))
 const FinanceWorkbench = lazy(() => import('../features/finance/FinanceWorkbench'))
+const EconomicsWorkbench = lazy(() => import('../features/economics/EconomicsWorkbench'))
 const hubNames = Object.fromEntries(cities.map(({ id, name }) => [id, name]))
 
 function formatCoordinate(value: number, directions: [string, string]) {
@@ -146,6 +147,7 @@ function Inspector({
 
 export function App() {
   const [financialSession, setFinancialSession] = useState<FinancialSimulation | null>(null)
+  const [economicSession, setEconomicSession] = useState<import('../engine/economics/types').WorldSimulationState | null>(null)
   const [level, setLevel] = useState(readLearningLevel)
   const [city, setCity] = useState<ScenarioHub>(cities[0])
   const [layers, setLayers] = useState(defaultLayers)
@@ -164,6 +166,7 @@ export function App() {
   const isAbout = pathname === '/about'
   const isLab = mode?.id === 'computer-science'
   const isCrypto = mode?.id === 'blockchain'
+  const isEconomics = mode?.id === 'global-trade'
   const financeMode = mode?.id === 'money-network' || mode?.id === 'banking' || mode?.id === 'inflation' ? mode.id : null
   const Workbench = isLab ? ComputerScienceLab : isCrypto ? CryptocurrencyLab : null
   const pageTitle = mode?.title ?? (isOverview ? 'Overview' : isAbout ? 'About' : 'Page not found')
@@ -203,6 +206,7 @@ export function App() {
 
   function reset() {
     setFinancialSession(null)
+    setEconomicSession(null)
     resetSettings()
     setLevel(defaultLevel)
     setCity(cities[0])
@@ -227,8 +231,8 @@ export function App() {
         </Link>
         <div className="current-page">{pageTitle}</div>
         <div className="top-controls">
-          <span className={Workbench || financeMode ? 'status status-lab' : 'status'}><span aria-hidden="true" /> {financeMode ? 'Finance sandbox' : isCrypto ? 'BLOCK sandbox' : isLab ? 'Graph sandbox' : 'Simulation inactive'}</span>
-          {!Workbench && !financeMode && <div className="transport" aria-label="Simulation playback" role="group">
+          <span className={Workbench || financeMode || isEconomics ? 'status status-lab' : 'status'}><span aria-hidden="true" /> {isEconomics ? 'World sandbox' : financeMode ? 'Finance sandbox' : isCrypto ? 'BLOCK sandbox' : isLab ? 'Graph sandbox' : 'Simulation inactive'}</span>
+          {!Workbench && !financeMode && !isEconomics && <div className="transport" aria-label="Simulation playback" role="group">
             <button type="button" disabled title="Playback coming soon" aria-label="Play or pause, coming soon"><Pause size={16} /></button>
             <button type="button" disabled title="Playback speed coming soon" aria-label="Speed 1 times, coming soon" className="mono">1×</button>
           </div>}
@@ -274,7 +278,12 @@ export function App() {
           <p className="sidebar-footer mono"><span aria-hidden="true" /> Browser sandbox</p>
         </aside>
 
-        {financeMode ? (
+        {isEconomics ? (
+          <Suspense fallback={<main className="workspace" id="workspace" ref={main} tabIndex={-1}><p role="status">Loading the world economy…</p></main>}>
+            <EconomicsWorkbench key={globeSession} mainRef={main} onEvent={logEvent} session={economicSession}
+              onChange={setEconomicSession} advanced={level === 'advanced'} />
+          </Suspense>
+        ) : financeMode ? (
           <Suspense fallback={<main className="workspace" id="workspace" ref={main} tabIndex={-1}><p role="status">Loading the financial simulation…</p></main>}>
             <FinanceWorkbench key={`${financeMode}-${globeSession}`} mode={financeMode} mainRef={main} onEvent={logEvent}
               session={financialSession} onChange={setFinancialSession} advanced={level === 'advanced'} />

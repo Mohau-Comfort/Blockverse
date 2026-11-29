@@ -1,19 +1,19 @@
 import { useId, useMemo } from 'react'
 import boundaryMap from '../../assets/geography/natural-earth-boundaries.png'
 import landMap from '../../assets/geography/natural-earth-land.png'
-import { cities, type ScenarioHub } from '../../data/cities'
+import type { SimulationCity } from '../../data/cities'
 import type { GlobeLayers } from '../../data/globe'
 import { mapArcPath, mapPoint, routes } from './globeGeometry'
 import type { GlobeNetwork } from './globeNetwork'
 
 const offsets = [-1000, 0, 1000]
 
-export function HubMarker({
+export function HubMarker<Hub extends SimulationCity>({
   hub, selected, onSelect, buttonRef, onHover, network,
 }: {
-  hub: ScenarioHub
+  hub: Hub
   selected: boolean
-  onSelect: (city: ScenarioHub) => void
+  onSelect: (city: Hub) => void
   buttonRef?: (element: HTMLButtonElement | null) => void
   onHover?: (hovering: boolean) => void
   network?: GlobeNetwork
@@ -44,10 +44,11 @@ export function HubMarker({
   )
 }
 
-export function GlobeMap({ city, layers, onSelect, network }: {
-  city: ScenarioHub
+export function GlobeMap<Hub extends SimulationCity>({ city, hubs, layers, onSelect, network }: {
+  city: Hub
+  hubs: readonly Hub[]
   layers: GlobeLayers
-  onSelect: (city: ScenarioHub) => void
+  onSelect: (city: Hub) => void
   network?: GlobeNetwork
 }) {
   const arrowId = useId()
@@ -79,7 +80,7 @@ export function GlobeMap({ city, layers, onSelect, network }: {
             ))}
           </svg>
         )}
-        {layers.nodes && cities.map((hub) => {
+        {layers.nodes && hubs.map((hub) => {
           const [x, y] = mapPoint(hub)
           return (
             <div className="map-marker-position" key={hub.id} data-side={x > 0.77 ? 'left' : 'right'} style={{ left: `${x * 100}%`, top: `${y * 100}%` }}>

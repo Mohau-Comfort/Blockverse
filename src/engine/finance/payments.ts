@@ -82,8 +82,9 @@ function replace(rail: PaymentRail, payment: Settlement): PaymentRail {
   return { ...rail, payments: rail.payments.map((entry) => entry.instruction.id === payment.instruction.id ? payment : entry) }
 }
 
-export function submitPayment(world: FinancialWorld, rail: PaymentRail, instruction: PaymentInstruction) {
+export function submitPayment(world: FinancialWorld, rail: PaymentRail, instruction: PaymentInstruction, earliestDay = world.tick) {
   if (!instruction.id.trim()) throw new Error('Enter a payment reference.')
+  if (!Number.isSafeInteger(earliestDay) || earliestDay < world.tick) throw new Error('Invalid settlement date.')
   const existing = rail.payments.find((payment) => payment.instruction.id === instruction.id)
   if (existing) {
     const original = existing.instruction
@@ -96,10 +97,20 @@ export function submitPayment(world: FinancialWorld, rail: PaymentRail, instruct
   const reason = instruction.blocked ? 'The fictional compliance check held this instruction.'
     : availableBalance(world, instruction.from) < total ? 'Insufficient available funds.' : undefined
   const payment: Settlement = { instruction: { ...instruction }, quote, reason, status: reason ? 'rejected' : 'pending',
-    started: world.tick, due: world.tick + quote.days, communicated: 0 }
+    started: world.tick, due: Math.max(earliestDay, world.tick + quote.days), communicated: 0 }
   return {
     rail: { ...rail, payments: [...rail.payments, payment] }, payment,
     world: record(reason ? world : adjustHold(world, instruction.from, total), `${instruction.id} ${reason ?? 'validated and reserved. Payment messages are pending.'}`),
+  }
+}
+
+export function cancelPendingPayment(world: FinancialWorld, rail: PaymentRail, id: string, reason: string) {
+  const payment = rail.payments.find(({ instruction }) => instruction.id === id)
+  if (!payment || payment.status !== 'pending') return { world, rail }
+  const total = payment.quote.sent.minor + payment.quote.fee.minor
+  return {
+    world: record(adjustHold(world, payment.instruction.from, -total), reason),
+    rail: replace(rail, { ...payment, status: 'rejected', reason }),
   }
 }
 

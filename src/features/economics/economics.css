@@ -1,0 +1,12 @@
+.econ-workspace { min-width: 0; }
+.econ-workspace .eyebrow { display: flex; align-items: center; gap: 0.45rem; }
+.econ-workspace table td { white-space: nowrap; font-family: var(--mono); }
+.econ-workspace table th { text-wrap: nowrap; }
+.econ-workspace .fin-chart svg text { fill: #c2d4e4; font: 12px var(--mono); }
+.econ-workspace .econ-ranges input[type="range"] { padding: 0; accent-color: var(--cyan); }
+.econ-inspector { display: grid; align-content: start; gap: 0.9rem; }
+.econ-restrictions { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.45rem; }
+.econ-restrictions li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.45rem; }
+@media (max-width: 43rem) {
+  .econ-workspace .fin-tabs button { flex: 1 1 8rem; }
+}

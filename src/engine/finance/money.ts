@@ -6,6 +6,12 @@ export const currencies = {
   GBP: { code: 'GBP', decimals: 2, name: 'Pound sterling' },
   JPY: { code: 'JPY', decimals: 0, name: 'Yen' },
   CNY: { code: 'CNY', decimals: 2, name: 'Yuan' },
+  INR: { code: 'INR', decimals: 2, name: 'Indian rupee' },
+  BRL: { code: 'BRL', decimals: 2, name: 'Brazilian real' },
+  RUB: { code: 'RUB', decimals: 2, name: 'Russian ruble' },
+  SAR: { code: 'SAR', decimals: 2, name: 'Saudi riyal' },
+  NGN: { code: 'NGN', decimals: 2, name: 'Nigerian naira' },
+  AUD: { code: 'AUD', decimals: 2, name: 'Australian dollar' },
 } as const satisfies Record<string, Currency>
 export type CurrencyCode = keyof typeof currencies
 export const currencyCodes = Object.keys(currencies) as CurrencyCode[]

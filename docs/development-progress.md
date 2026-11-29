@@ -7,7 +7,7 @@
 | 3. Computer Science Laboratory | Complete | Graph editor, stable min-heap, Dijkstra, BFS, DFS, reachability, deterministic broadcast and playback, geographic and abstract views, Developer Mode |
 | 4. Blockchain engine and BLOCK lab | Complete | Web Crypto wallets and signatures, ledger and mempool, worker mining, independent replicas, fork choice and reorganisation, explorer and Merkle proofs, isolated security and stake exercises |
 | 5. Financial systems | Complete | Shared fiat books, bank and central-bank operations, international settlement, BLOCK and Anchor comparison, household and tax calculators, treasury and an isolated banking crisis |
-| 6. Macroeconomic models | Upcoming | Economy-wide inflation and policy scenarios |
+| 6. Global Economics Engine | Implemented from the available brief | 13 country profiles, market and recipe simulation, GDP and CPI, labour and fiscal policy, tariffs and restrictions, trade settlement and globe routes |
 
 Milestone 2 keeps the viewer independent of the simulation engines. The city inspector and event console describe demo topology and user interactions. The remaining roadmap is in the [README](../README.md).
 
@@ -24,3 +24,9 @@ Milestone 4 passed lint, strict type checking, all 70 tests, and the production 
 Milestone 5 follows the financial-systems brief. Three existing modes share one session and simulation clock. Institutional ledgers reconcile reserves, notes, advances, and government debt. The BLOCK comparison uses a separate mined chain. The Anchor and crisis scenarios expose their backing and insurance assumptions. The Treasury workflow provides reconciled expenditure entries for future procurement work.
 
 Milestone 5 passed lint, strict type checking, all 93 tests, and the production build. Chrome smoke tests covered correspondent settlement and reversals, FX, BLOCK exchange, Anchor stress, bank lending, delayed policy, the Treasury and crisis workflows, wealth and tax calculators, shared reset, mobile fallback, and prior lab routes. The existing lazy 3D chunk size warning remains.
+
+Milestone 6 adds the world workspace to Global Trade & Sanctions. The engine reuses the graph, payment and FX rails, monetary policy functions, accounting journals, and blockchain receipt commitments. The sandbox is deterministic, session-only and uses fictional data. The README explains shipment accounting, market behaviour, policy effects and the separation of session clocks.
+
+The supplied Milestone 6 brief ends mid-sentence in section 12. Procurement and public infrastructure have domain types. The full workflows and any requirements in the missing portion remain unverified.
+
+Milestone 6 passed lint, strict type checking, all 102 tests, and the production build. Desktop Chrome verified WebGL, 2D selection, shipment delivery and rejection, console events, market shocks, shared EUR policy, navigation, session retention and reset. Mobile Chrome verified the fallback with WebGL disabled, country selection and viewport fit. The existing globe chunk warning remains at approximately 258 kB gzip.
