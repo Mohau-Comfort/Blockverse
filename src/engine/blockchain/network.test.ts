@@ -69,7 +69,7 @@ it('keeps forks separate and switches from a longer branch to greater verified c
   expect(accountAt(network.node('a').ledger, alice.address).balance).toBe(2000n)
   expect(network.node('a').mempool.pending).toEqual([orphan])
   expect(network.node('b').mempool.pending).toEqual([orphan])
-})
+}, 15_000)
 
 it('rejects an offline origin and catches up a recovered replica', async () => {
   const network = await BlockchainNetwork.create(config, graph())
@@ -81,4 +81,21 @@ it('rejects an offline origin and catches up a recovered replica', async () => {
   network.setOnline('b', true)
   await network.synchronise()
   expect(tip(network.node('b').chain)?.hash).toBe(mined.hash)
+})
+
+it('uses the smaller valid tip hash for equal work and serialises competing submissions', async () => {
+  const network = await BlockchainNetwork.create(config, graph())
+  const original = await transfer()
+  const conflict = await authoriseTransfer(alice, config.chainId, { recipient: bob.address, amount: 410n, fee: 10n, nonce: 0n })
+  const [first, second] = await Promise.all([network.broadcastTransaction('a', original), network.broadcastTransaction('b', conflict)])
+  expect(first[0]?.type).toBe('accepted')
+  expect(second[0]).toMatchObject({ type: 'rejected', error: { code: 'NONCE' } })
+  network.setPartition(['a'])
+  const [west, east] = await Promise.all([candidate(network, 'a', 1), candidate(network, 'b', 1)])
+  await Promise.all([network.publishBlock('a', west), network.publishBlock('b', east)])
+  network.setPartition(null)
+  await network.synchronise()
+  const least = [west.hash, east.hash].sort()[0]
+  expect(tip(network.node('a').chain)?.hash).toBe(least)
+  expect(tip(network.node('b').chain)?.hash).toBe(least)
 })

@@ -32,6 +32,9 @@ export async function submitPending(pool: Mempool, ledger: LedgerState, input: u
     return rejectPending(pool, id, transaction)
   }
   const { id } = transaction.value
+  if (ledger.confirmed.has(id) || pool.pending.some((entry) => entry.id === id)) {
+    return rejectPending(pool, id, reject('DUPLICATE', 'This transaction is already recorded or waiting.'))
+  }
   if (pool.pending.length >= MAX_PENDING) return rejectPending(pool, id, reject('LIMIT', 'The simulated mempool is full.'))
   const reserved = applyAuthenticated(availableLedger(ledger, pool), transaction.value, true)
   if (!reserved.ok) return rejectPending(pool, id, reserved)

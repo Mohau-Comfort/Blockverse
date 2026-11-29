@@ -1,4 +1,3 @@
-.status-lab > span { background: var(--emerald); }
 .lab-workspace {
   display: grid;
   align-content: start;

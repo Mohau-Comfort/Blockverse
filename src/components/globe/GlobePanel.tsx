@@ -213,7 +213,10 @@ export function GlobePanel({ city, layers, onSelect, onToggle, onEvent, network 
         <div className="globe-legend">
           <span><i className="legend-hub" /> Simulated hub</span>
           <span><i className="legend-link" /> {network ? 'Graph edge' : 'Demo connection'}</span>
-          {network && <><span className="legend-active">Active edge</span><span className="legend-path">Shortest path</span></>}
+          {network?.activity
+            ? <span className={network.activity === 'block' ? 'legend-path' : 'legend-active'}>Relaying a {network.activity}</span>
+            : network?.purpose === 'propagation' ? <span>Peer-to-peer propagation</span>
+              : network && <><span className="legend-active">Active edge</span><span className="legend-path">Shortest path</span></>}
         </div>
         <p id="globe-help">{usingMap
           ? failure ? `${failure} Select a hub on the 2D map or in the inspector.` : 'Select a hub on the 2D map or in the inspector.'

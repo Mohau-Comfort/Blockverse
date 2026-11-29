@@ -2,7 +2,7 @@
 
 Explore the economy. Follow the money. Understand the technology.
 
-BLOCKVERSE is a browser-only educational lab inspired by a university Computer Science 3A supply-chain project. **Milestone 3 adds the Computer Science Laboratory.** The overview includes the Holographic Earth, and the remaining modes preview planned missions.
+BLOCKVERSE is a browser-only educational lab inspired by a university Computer Science 3A supply-chain project. **Milestone 4 adds the BLOCK cryptocurrency laboratory.** The overview includes the Holographic Earth alongside the Computer Science and Cryptocurrency labs. The remaining modes preview planned missions.
 
 ## Run locally
 
@@ -19,7 +19,7 @@ Open the local URL printed by Vite.
 | --- | --- |
 | `npm run lint` | Run ESLint, including React Hooks rules |
 | `npm run typecheck` | Check strict TypeScript |
-| `npm test` | Test settings, datasets, globe geometry, graph algorithms, propagation, and playback |
+| `npm test` | Test settings, globe geometry, graph algorithms, and blockchain cryptography, consensus, and accounting |
 | `npm run build` | Check TypeScript and create the static `dist/` output |
 | `npm run preview` | Serve the production build locally |
 
@@ -29,6 +29,8 @@ Open the local URL printed by Vite.
 - `src/data` contains the typed mode registry and the six scenario hubs. Hub roles are fictional. Geographic coordinates are approximate city-centre reference points, and currency codes indicate the local currency.
 - `src/components/globe` contains the lazily loaded Three.js and React Three Fiber scene, pure projection helpers, and the interactive 2D map.
 - `src/engine/graph` contains the TypeScript adjacency-list graph, binary min-heap, algorithms, virtual-time propagation, and trace playback.
+- `src/engine/blockchain` contains the Web Crypto primitives, account ledger, signed mempool, PoW chain, network replicas, and isolated PoS and security models.
+- `src/features/cryptocurrency` and `src/workers` contain the wallet and explorer UI, propagation visualisation, and explicitly started mining worker.
 - `src/features/algorithms` contains the graph editor, geographic and abstract views, and Developer Mode.
 - `src/styles` contains the theme, mobile navigation, and reduced-motion styles.
 - `src/assets/geography` contains the bundled geographic layers. Interface icons come from Lucide under the ISC license.
@@ -57,6 +59,17 @@ Open **Computer Science Lab** from the navigation. The geographic workspace uses
 - Directed traversal follows outgoing edges. Weak components ignore direction. Both exclude offline vertices and disabled edges. Restore Network brings existing nodes and links back online. Reload Preset also reinstates original topology. Edits live in the current lab session.
 - With `V` vertices and `E` edges, Dijkstra and a single broadcast take `O(V + E log(E + 1))` time using a stable, lazy binary heap. BFS and DFS take `O(V + E)` time. Each uses `O(V + E)` space including the emitted trace. Dijkstra skips stale entries and uses first discovery to break equal-cost ties.
 
+## Cryptocurrency laboratory
+
+Open **Cryptocurrency** from the navigation. Use Alice to send BLOCK to Bob, mine from an online replica, then check the explorer for signatures, the inclusion proof, and the new balances. Use **Network** to replay actual relays. Partition the network, mine from nodes on opposite sides, then reconnect and synchronise to see how a replica switches branches. **Security experiments** use disposable fixtures so experiments leave the live wallet session intact.
+
+- BLOCK is fictional. One BLOCK equals 100 base units. Ledger arithmetic uses `bigint`, and canonical UTF-8 JSON arrays encode integer amounts and nonces as decimal strings under versioned domains. Genesis grants 1,000, 600, and 300 BLOCK to the three starter wallets. Each valid PoW block adds 25 BLOCK and passes the collected fees to its miner. Pending outgoing funds are reserved, and pending credits become available on confirmation. A fresh session generates new keys and a new network identifier. Given the configured addresses and network identifier, genesis is deterministic.
+- Browser Web Crypto supplies SHA-256 and ECDSA P-256. Private signing keys are non-extractable and held in memory. Public addresses are hashes of the public keys under the lab’s address domain. Bitcoin uses different signature and transaction rules. [W3C Web Cryptography](https://www.w3.org/TR/webcrypto-2/) · [Bitcoin transaction guide](https://developer.bitcoin.org/devguide/transactions.html)
+- PoW accepts one to three leading hexadecimal zeros. The inclusive target is `2^(256 − 4d) − 1` at difficulty `d`. Valid blocks add `16^d` work. Equal cumulative work favours the lexicographically smaller valid tip hash. Miner selection uses fee per transfer with a hash tie-break and applies account nonces in order. Each attempt is capped at 65,536 hashes. The session has at most 31 mined blocks, six transfers per block, and 24 pending transfers per replica. Virtual timestamps advance from the parent and network clock.
+- Six independent replicas use bidirectional simulated hub links. The graph engine schedules message deliveries, and each receiving replica independently validates content. Reconnecting and synchronising exchanges full candidate histories and pending transfers. A reorganisation rebuilds accounts and revalidates orphaned and pending transfers. Routing, gossip, and chain selection are separate operations. The simulation uses a fixed topology snapshot during each broadcast.
+- Proof of Stake starts an isolated genesis and implements one signed, empty-block proposal per slot. Locked stake weights seeded proposer selection and signed votes. Offline stake remains in the quorum denominator. A verified wrong-parent proposal is eligible for slashing. Finalisation adds a fixed 5 BLOCK proposer reward. Slashing burns the penalty. The exercise uses a local quorum model with no forked stake chains or peer relay, and its rules differ from production Ethereum. [Ethereum proof-of-stake documentation](https://ethereum.org/developers/docs/consensus-mechanisms/pos/)
+- Laboratory wallets, network state, and experiment results are session-only. Leaving the lab, switching consensus, or using session reset clears the active sandbox and stops its worker. Use localhost or HTTPS for browser cryptography.
+
 ## Static hosting
 
 For Vercel or Netlify, use `npm run build` as the build command and `dist` as the output directory. Routes use URL fragments, such as `/#/modes/money-network`, so direct navigation and refresh work on static hosting without rewrite rules. The hosting provider is still open.
@@ -68,7 +81,7 @@ See the [development progress log](docs/development-progress.md) for milestone d
 1. Project foundation (implemented)
 2. Holographic Earth with geographic assets, accessible controls, and a 2D fallback (implemented)
 3. Graph engine and Computer Science Laboratory (implemented)
-4. Blockchain engine and explorer
+4. Blockchain engine, explorer, and cryptocurrency laboratory (implemented)
 5. Global Money Network and Corruption Lab
 6. Economics and banking
 7. Trade, supply chain, missions, and shared world

@@ -24,6 +24,7 @@ export class BlockchainNetwork {
   private readonly graph: WeightedGraph
   private tick = 0
   private partitioned = false
+  private actions = Promise.resolve()
 
   private constructor(readonly configuration: ConsensusConfiguration, topology: WeightedGraph, genesis: Block) {
     this.graph = new WeightedGraph(topology)
@@ -66,37 +67,61 @@ export class BlockchainNetwork {
     this.partitioned = firstGroup !== null
   }
 
-  async broadcastTransaction(origin: string, transaction: SignedTransaction): Promise<BlockchainEvent[]> {
+  private serial<T>(action: () => Promise<T>): Promise<T> {
+    const result = this.actions.then(action)
+    this.actions = result.then(() => undefined, () => undefined)
+    return result
+  }
+
+  broadcastTransaction(origin: string, transaction: SignedTransaction, signal?: AbortSignal): Promise<BlockchainEvent[]> {
+    const copy = { ...transaction }
+    return this.serial(() => this.sendTransaction(origin, copy, signal))
+  }
+
+  private async sendTransaction(origin: string, transaction: SignedTransaction, signal?: AbortSignal): Promise<BlockchainEvent[]> {
+    signal?.throwIfAborted()
     const events: BlockchainEvent[] = []
     const time = ++this.tick
     if (!this.online(origin, 'transaction', transaction.id, time, events)) return events
     if (!await this.receiveTransaction(origin, transaction, time, events)) return events
     await this.relay(origin, 'transaction', transaction.id, time, events,
-      (id, arrival) => this.receiveTransaction(id, transaction, arrival, events))
+      (id, arrival) => this.receiveTransaction(id, transaction, arrival, events), signal)
     return events
   }
 
-  async publishBlock(origin: string, block: Block, parent?: Blockchain): Promise<BlockchainEvent[]> {
+  publishBlock(origin: string, block: Block, parent?: Blockchain, signal?: AbortSignal): Promise<BlockchainEvent[]> {
+    const candidate = structuredClone(block)
+    const history = parent && structuredClone(parent)
+    return this.serial(() => this.sendBlock(origin, candidate, history, signal))
+  }
+
+  private async sendBlock(origin: string, block: Block, parent?: Blockchain, signal?: AbortSignal): Promise<BlockchainEvent[]> {
+    signal?.throwIfAborted()
     const events: BlockchainEvent[] = []
     const time = ++this.tick
     if (!this.online(origin, 'block', block.hash, time, events)) return events
     const chain = structuredClone([...(parent ?? this.node(origin).chain), block])
     if (!await this.receiveChain(origin, chain, time, events, true)) return events
-    await this.relay(origin, 'block', block.hash, time, events, (id, arrival) => this.receiveChain(id, chain, arrival, events))
+    await this.relay(origin, 'block', block.hash, time, events, (id, arrival) => this.receiveChain(id, chain, arrival, events), signal)
     return events
   }
 
-  async synchronise(): Promise<BlockchainEvent[]> {
+  synchronise(signal?: AbortSignal): Promise<BlockchainEvent[]> {
+    return this.serial(() => this.exchangeInventories(signal))
+  }
+
+  private async exchangeInventories(signal?: AbortSignal): Promise<BlockchainEvent[]> {
+    signal?.throwIfAborted()
     const events: BlockchainEvent[] = []
     const snapshots = this.graph.vertices.filter(({ online }) => online).map(({ id }) => this.node(id))
     for (const { id, chain } of snapshots) {
       const block = tip(chain)
-      if (block) await this.relay(id, 'block', block.hash, ++this.tick, events, (peer, arrival) => this.receiveChain(peer, chain, arrival, events))
+      if (block) await this.relay(id, 'block', block.hash, ++this.tick, events, (peer, arrival) => this.receiveChain(peer, chain, arrival, events), signal)
     }
     const transfers = snapshots.flatMap(({ id }) => this.node(id).mempool.pending.map((transaction) => ({ id, transaction })))
     for (const { id, transaction } of transfers) {
       await this.relay(id, 'transaction', transaction.id, ++this.tick, events,
-        (peer, arrival) => this.receiveTransaction(peer, transaction, arrival, events))
+        (peer, arrival) => this.receiveTransaction(peer, transaction, arrival, events), signal)
     }
     return events
   }
@@ -108,9 +133,12 @@ export class BlockchainNetwork {
   }
 
   private async relay(origin: string, item: 'transaction' | 'block', id: Hash, time: number,
-    events: BlockchainEvent[], deliver: (node: string, arrival: number) => Promise<boolean>) {
+    events: BlockchainEvent[], deliver: (node: string, arrival: number) => Promise<boolean>, signal?: AbortSignal) {
+    signal?.throwIfAborted()
     const traffic = propagate(this.graph, [createMessage(id, origin, item, time)])
     for (const step of traffic.steps) {
+      signal?.throwIfAborted()
+      if ('time' in step) this.tick = Math.max(this.tick, step.time)
       if (step.kind === 'transmit') {
         events.push({ type: 'transfer', item, id, edge: step.edge, from: step.from,
           to: step.entry.vertex, time: step.time, arrival: step.entry.priority })

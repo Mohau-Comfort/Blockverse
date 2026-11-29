@@ -72,6 +72,7 @@ export function GlobeMap({ city, layers, onSelect, network }: {
                   <path key={route.id} d={route.path}
                     data-available={route.available} data-path={network?.pathEdges.has(route.id)}
                     data-active={network?.activeEdge === route.id}
+                    data-activity={network?.activity}
                     markerEnd={route.directed && route.available ? `url(#${arrowId})` : undefined} />
                 ))}
               </g>

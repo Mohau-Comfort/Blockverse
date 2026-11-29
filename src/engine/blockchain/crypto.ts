@@ -45,9 +45,11 @@ export function canonicalHeader(header: BlockHeader): string {
   ])
 }
 
-export function transactionId(transaction: Omit<SignedTransaction, 'id'>): Promise<Hash> {
-  return sha256(JSON.stringify(['blockverse/signed/v1', canonicalTransaction(transaction), transaction.publicKey, transaction.signature]))
-}
+export const canonicalSignedTransaction = (transaction: Omit<SignedTransaction, 'id'>): string =>
+  JSON.stringify(['blockverse/signed/v1', canonicalTransaction(transaction), transaction.publicKey, transaction.signature])
+
+export const transactionId = (transaction: Omit<SignedTransaction, 'id'>): Promise<Hash> =>
+  sha256(canonicalSignedTransaction(transaction))
 
 export const blockId = (header: BlockHeader): Promise<Hash> => sha256(canonicalHeader(header))
 
@@ -64,16 +66,24 @@ export async function createWallet(): Promise<Wallet> {
 
 export async function signTransaction(wallet: Wallet, transaction: Transaction): Promise<SignedTransaction> {
   if (transaction.sender !== wallet.address) throw new Error('The wallet does not own the sender address.')
-  const signature = encodeHex(await crypto.subtle.sign(signatureAlgorithm, wallet.privateKey, encoder.encode(canonicalTransaction(transaction))))
+  const signature = await signPayload(wallet, canonicalTransaction(transaction))
   const signed = { ...transaction, publicKey: wallet.publicKey, signature }
   return { ...signed, id: await transactionId(signed) }
 }
 
 export async function verifySignature(transaction: SignedTransaction): Promise<boolean> {
+  return verifyPayload(transaction.sender, transaction.publicKey, transaction.signature, canonicalTransaction(transaction))
+}
+
+export async function signPayload(wallet: Wallet, text: string): Promise<string> {
+  return encodeHex(await crypto.subtle.sign(signatureAlgorithm, wallet.privateKey, encoder.encode(text)))
+}
+
+export async function verifyPayload(address: WalletAddress, publicKey: string, signature: string, text: string): Promise<boolean> {
   try {
-    if (!isHex(transaction.signature, 128) || await addressFromPublicKey(transaction.publicKey) !== transaction.sender) return false
-    const key = await crypto.subtle.importKey('raw', decodeHex(transaction.publicKey), keyAlgorithm, false, ['verify'])
-    return await crypto.subtle.verify(signatureAlgorithm, key, decodeHex(transaction.signature), encoder.encode(canonicalTransaction(transaction)))
+    if (!isHex(signature, 128) || await addressFromPublicKey(publicKey) !== address) return false
+    const key = await crypto.subtle.importKey('raw', decodeHex(publicKey), keyAlgorithm, false, ['verify'])
+    return await crypto.subtle.verify(signatureAlgorithm, key, decodeHex(signature), encoder.encode(text))
   } catch {
     return false
   }

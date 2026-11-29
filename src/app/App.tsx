@@ -28,6 +28,7 @@ const modeIcons: Record<ModeId, LucideIcon> = {
 
 const modePath = (id: ModeId) => `/modes/${id}`
 const ComputerScienceLab = lazy(() => import('../features/algorithms/ComputerScienceLab'))
+const CryptocurrencyLab = lazy(() => import('../features/cryptocurrency/CryptocurrencyLab'))
 const hubNames = Object.fromEntries(cities.map(({ id, name }) => [id, name]))
 
 function formatCoordinate(value: number, directions: [string, string]) {
@@ -159,6 +160,8 @@ export function App() {
   const isOverview = pathname === '/'
   const isAbout = pathname === '/about'
   const isLab = mode?.id === 'computer-science'
+  const isCrypto = mode?.id === 'blockchain'
+  const Workbench = isLab ? ComputerScienceLab : isCrypto ? CryptocurrencyLab : null
   const pageTitle = mode?.title ?? (isOverview ? 'Overview' : isAbout ? 'About' : 'Page not found')
 
   useEffect(() => {
@@ -219,8 +222,8 @@ export function App() {
         </Link>
         <div className="current-page">{pageTitle}</div>
         <div className="top-controls">
-          <span className={isLab ? 'status status-lab' : 'status'}><span aria-hidden="true" /> {isLab ? 'Graph sandbox' : 'Simulation inactive'}</span>
-          {!isLab && <div className="transport" aria-label="Simulation playback" role="group">
+          <span className={Workbench ? 'status status-lab' : 'status'}><span aria-hidden="true" /> {isCrypto ? 'BLOCK sandbox' : isLab ? 'Graph sandbox' : 'Simulation inactive'}</span>
+          {!Workbench && <div className="transport" aria-label="Simulation playback" role="group">
             <button type="button" disabled title="Playback coming soon" aria-label="Play or pause, coming soon"><Pause size={16} /></button>
             <button type="button" disabled title="Playback speed coming soon" aria-label="Speed 1 times, coming soon" className="mono">1×</button>
           </div>}
@@ -266,9 +269,9 @@ export function App() {
           <p className="sidebar-footer mono"><span aria-hidden="true" /> Browser sandbox</p>
         </aside>
 
-        {isLab ? (
+        {Workbench ? (
           <Suspense fallback={<main className="workspace" id="workspace" ref={main} tabIndex={-1}><p role="status">Loading the laboratory…</p></main>}>
-            <ComputerScienceLab key={globeSession} mainRef={main} onEvent={logEvent} advanced={level === 'advanced'} />
+            <Workbench key={`${mode?.id}-${globeSession}`} mainRef={main} onEvent={logEvent} advanced={level === 'advanced'} />
           </Suspense>
         ) : (
           <>
@@ -296,13 +299,13 @@ export function App() {
             </button>
           </h2>
           <div id="console-content" hidden={!consoleOpen}>
-            <div role="log" aria-label={isLab ? 'Laboratory activity' : 'Globe activity'}>
+            <div role="log" aria-label={isCrypto ? 'Blockchain activity' : isLab ? 'Laboratory activity' : 'Globe activity'}>
               {events.length > 0 ? (
                 <ol className="console-events mono" reversed>
                   {[...events].reverse().map(({ id, text }) => <li key={id}>{text}</li>)}
                 </ol>
               ) : (
-                <p className="mono">{isLab ? 'Graph edits and algorithm steps will appear here.' : 'Globe interactions will appear here.'}</p>
+                <p className="mono">{isCrypto ? 'Blockchain validation and consensus events will appear here.' : isLab ? 'Graph edits and algorithm steps will appear here.' : 'Globe interactions will appear here.'}</p>
               )}
             </div>
           </div>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { validateChain, workTarget } from '../../engine/blockchain/chain'
-import { canonicalHeader, canonicalTransaction, verifySignature } from '../../engine/blockchain/crypto'
+import { canonicalHeader, canonicalSignedTransaction, canonicalTransaction, verifySignature } from '../../engine/blockchain/crypto'
 import { formatBlockAmount } from '../../engine/blockchain/ledger'
 import { findBlocks, receipt } from '../../engine/blockchain/mempool'
 import { merkleProof, merkleTree, verifyMerkleProof, type MerkleProof } from '../../engine/blockchain/merkle'
@@ -45,10 +45,14 @@ function MerkleInspector({ block }: { block: Block }) {
   async function verify(altered: boolean) {
     const selected = block.transactions[leaf]
     if (!selected) return
-    const branch = await merkleProof(block.transactions.map(({ id }) => id), leaf)
-    setProof(branch)
-    const match = await verifyMerkleProof(altered ? (selected.id.startsWith('0') ? '1' : '0') + selected.id.slice(1) : selected.id, branch, block.header.root)
-    setStatus(match ? 'Proof verified against the committed Merkle root.' : 'Proof rejected. The selected leaf does not produce the root.')
+    try {
+      const branch = await merkleProof(block.transactions.map(({ id }) => id), leaf)
+      setProof(branch)
+      const match = await verifyMerkleProof(altered ? (selected.id.startsWith('0') ? '1' : '0') + selected.id.slice(1) : selected.id, branch, block.header.root)
+      setStatus(match ? 'Proof verified against the committed Merkle root.' : 'Proof rejected. The selected leaf does not produce the root.')
+    } catch {
+      setStatus('The proof could not be verified.')
+    }
   }
   return (
     <details>
@@ -111,7 +115,11 @@ export function BlockchainExplorer({ node, configuration, developer }: { node: N
             <PublicValue label="Sender" value={transaction.sender} />
             <PublicValue label="Recipient" value={transaction.recipient} />
             <PublicValue label="Signature" value={transaction.signature} />
-            {developer && <><pre>{canonicalTransaction(transaction)}</pre><SignatureCheck transaction={transaction} /></>}
+            {developer && <>
+              <details><summary>Canonical signing input</summary><pre>{canonicalTransaction(transaction)}</pre></details>
+              <details><summary>SHA-256 transaction ID input</summary><pre>{canonicalSignedTransaction(transaction)}</pre></details>
+              <SignatureCheck transaction={transaction} />
+            </>}
           </details>)}
           <MerkleInspector block={block} />
           {developer && <details><summary>Canonical header and work target</summary>

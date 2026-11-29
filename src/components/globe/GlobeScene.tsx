@@ -275,7 +275,7 @@ function SceneConnections({ network, active, motion }: Pick<GlobeSceneProps, 'ne
           <HighlightedArcs connections={disabled} color="#79899c" opacity={0.42} />
           <HighlightedArcs connections={shortest} color="#27c99a" />
           {highlighted.length > 0 && network.animateActive && <ConnectionArcs connections={highlighted} animated={active && motion} motion={motion} />}
-          <HighlightedArcs connections={highlighted} color="#ffc474" opacity={0.9} />
+          <HighlightedArcs connections={highlighted} color={network.activity === 'block' ? '#27c99a' : '#ffc474'} opacity={0.9} />
         </>
       )}
     </>

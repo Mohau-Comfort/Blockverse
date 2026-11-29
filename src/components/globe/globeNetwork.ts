@@ -9,4 +9,6 @@ export interface GlobeNetwork {
   activeEdge?: string
   reverseActiveEdge?: boolean
   animateActive?: boolean
+  activity?: 'transaction' | 'block'
+  purpose?: 'propagation'
 }

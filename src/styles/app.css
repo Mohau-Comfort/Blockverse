@@ -123,6 +123,8 @@ svg { flex: none; vertical-align: middle; }
 .transport button { color: #8294a8; background: #0d1a28; }
 .menu-toggle { display: none; }
 
+.status-lab > span { background: var(--emerald); }
+
 .workspace-layout {
   display: grid;
   grid-template-columns: 15.25rem minmax(0, 1fr) 17.5rem;
