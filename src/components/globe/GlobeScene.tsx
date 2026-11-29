@@ -7,7 +7,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import boundaryMap from '../../assets/geography/natural-earth-boundaries.png'
 import landMap from '../../assets/geography/natural-earth-land.png'
 import { cities, type CityId } from '../../data/cities'
-import { globePoint, routes } from './globeGeometry'
+import { globePoint, routes, type GlobeRoute } from './globeGeometry'
 import type { GlobeSceneProps } from './GlobePanel'
 
 const home = globePoint({ latitude: 18, longitude: 24 }, 3.65)
@@ -116,25 +116,25 @@ const pulseFragment = /* glsl */ `
   }
 `
 
-function buildRouteBuffers() {
+function buildRouteBuffers(connections: readonly GlobeRoute[]) {
   const positions: number[] = []
   const progress: number[] = []
   const phase: number[] = []
   const arrows: number[] = []
-  routes.forEach(({ points }, routeIndex) => {
+  connections.forEach(({ points, directed }, routeIndex) => {
     for (let index = 1; index < points.length; index++) {
       const from = points[index - 1]
       const to = points[index]
       if (!from || !to) continue
       positions.push(...from, ...to)
       progress.push((index - 1) / (points.length - 1), index / (points.length - 1))
-      phase.push(routeIndex / routes.length, routeIndex / routes.length)
+      phase.push(routeIndex / connections.length, routeIndex / connections.length)
     }
 
     const arrowIndex = Math.floor(points.length * 0.74)
     const tip = points[arrowIndex]
     const back = points[arrowIndex - 1]
-    if (tip && back) {
+    if (directed && tip && back) {
       const peak = new Vector3(...tip)
       const direction = peak.clone().sub(new Vector3(...back)).normalize()
       const side = new Vector3().crossVectors(peak, direction).normalize()
@@ -152,8 +152,6 @@ function buildRouteBuffers() {
     arrows: new Float32Array(arrows),
   }
 }
-
-const lineBuffers = buildRouteBuffers()
 
 function EarthSurface({ boundaries }: { boundaries: boolean }) {
   const [land, outlines] = useLoader(TextureLoader, [landMap, boundaryMap])
@@ -182,7 +180,12 @@ function EarthSurface({ boundaries }: { boundaries: boolean }) {
   )
 }
 
-function ConnectionArcs({ animated, motion }: { animated: boolean; motion: boolean }) {
+function ConnectionArcs({ animated, motion, connections }: {
+  animated: boolean
+  motion: boolean
+  connections: readonly GlobeRoute[]
+}) {
+  const lineBuffers = useMemo(() => buildRouteBuffers(connections), [connections])
   const material = useRef<ShaderMaterial>(null)
   const pulseMaterial = useRef<ShaderMaterial>(null)
   const time = useRef(0)
@@ -207,7 +210,7 @@ function ConnectionArcs({ animated, motion }: { animated: boolean; motion: boole
 
   return (
     <>
-      <lineSegments>
+      <lineSegments frustumCulled={false}>
         <bufferGeometry>
           <bufferAttribute attach="attributes-position" args={[lineBuffers.positions, 3]} />
           <bufferAttribute attach="attributes-progress" args={[lineBuffers.progress, 1]} />
@@ -215,12 +218,12 @@ function ConnectionArcs({ animated, motion }: { animated: boolean; motion: boole
         </bufferGeometry>
         <shaderMaterial ref={material} uniforms={uniforms} vertexShader={routeVertex} fragmentShader={routeFragment} transparent depthWrite={false} blending={AdditiveBlending} />
       </lineSegments>
-      <lineSegments>
+      <lineSegments frustumCulled={false}>
         <bufferGeometry><bufferAttribute attach="attributes-position" args={[lineBuffers.arrows, 3]} /></bufferGeometry>
         <lineBasicMaterial color="#67e5eb" transparent opacity={0.62} depthWrite={false} />
       </lineSegments>
       {motion && (
-        <points>
+        <points frustumCulled={false}>
           <bufferGeometry>
             <bufferAttribute attach="attributes-position" args={[lineBuffers.positions, 3]} />
             <bufferAttribute attach="attributes-progress" args={[lineBuffers.progress, 1]} />
@@ -228,6 +231,52 @@ function ConnectionArcs({ animated, motion }: { animated: boolean; motion: boole
           </bufferGeometry>
           <shaderMaterial ref={pulseMaterial} uniforms={uniforms} vertexShader={pulseVertex} fragmentShader={pulseFragment} transparent depthWrite={false} blending={AdditiveBlending} />
         </points>
+      )}
+    </>
+  )
+}
+
+function HighlightedArcs({ connections, color, opacity = 1 }: {
+  connections: readonly GlobeRoute[]
+  color: string
+  opacity?: number
+}) {
+  const buffer = useMemo(() => {
+    const { positions, arrows } = buildRouteBuffers(connections)
+    const combined = new Float32Array(positions.length + arrows.length)
+    combined.set(positions)
+    combined.set(arrows, positions.length)
+    return combined
+  }, [connections])
+  if (!buffer.length) return null
+  return (
+    <lineSegments renderOrder={2} frustumCulled={false}>
+      <bufferGeometry><bufferAttribute attach="attributes-position" args={[buffer, 3]} /></bufferGeometry>
+      <lineBasicMaterial color={color} transparent opacity={opacity} depthWrite={false} />
+    </lineSegments>
+  )
+}
+
+function SceneConnections({ network, active, motion }: Pick<GlobeSceneProps, 'network' | 'active' | 'motion'>) {
+  const connections = network?.routes ?? routes
+  const available = useMemo(() => connections.filter((route) => route.available), [connections])
+  const disabled = useMemo(() => connections.filter((route) => !route.available), [connections])
+  const routeEdges = network?.pathEdges
+  const currentEdge = network?.activeEdge
+  const reversed = network?.reverseActiveEdge
+  const shortest = useMemo(() => routeEdges ? available.filter((route) => routeEdges.has(route.id)) : [], [available, routeEdges])
+  const highlighted = useMemo(() => available.filter((route) => route.id === currentEdge)
+    .map((route) => reversed ? { ...route, points: [...route.points].reverse() } : route), [available, currentEdge, reversed])
+  return (
+    <>
+      <ConnectionArcs connections={available} animated={!network && active && motion} motion={!network && motion} />
+      {network && (
+        <>
+          <HighlightedArcs connections={disabled} color="#79899c" opacity={0.42} />
+          <HighlightedArcs connections={shortest} color="#27c99a" />
+          {highlighted.length > 0 && network.animateActive && <ConnectionArcs connections={highlighted} animated={active && motion} motion={motion} />}
+          <HighlightedArcs connections={highlighted} color="#ffc474" opacity={0.9} />
+        </>
       )}
     </>
   )
@@ -396,7 +445,7 @@ function SceneContent(props: GlobeSceneProps) {
     <>
       <CameraRig {...props} />
       <EarthSurface boundaries={layers.boundaries} />
-      {layers.connections && <ConnectionArcs animated={active && motion} motion={motion} />}
+      {layers.connections && <SceneConnections network={props.network} active={active} motion={motion} />}
       {layers.nodes && <ProjectedMarkers markers={props.markers} />}
     </>
   )

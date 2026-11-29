@@ -171,6 +171,14 @@
 .globe-map-plane > img:nth-child(2) { opacity: 0.62; }
 .map-routes path { fill: none; stroke: #35d9ed; stroke-width: 1.45; opacity: 0.88; }
 .map-routes marker path { fill: #35d9ed; stroke: none; }
+.map-routes path[data-available="false"] { stroke: #8494a8; stroke-dasharray: 4 4; opacity: 0.68; }
+.map-routes path[data-path="true"] { stroke: var(--emerald); stroke-width: 3; }
+.map-routes path[data-active="true"] { stroke: #ffc474; stroke-width: 3; }
+.globe-marker[data-visited="true"] .globe-marker-dot,
+.globe-marker[data-path="true"] .globe-marker-dot { background: var(--emerald); box-shadow: 0 0 0 3px #27c99a55, 0 0 10px #27c99ab0; }
+.globe-marker[data-offline="true"] .globe-marker-dot { background: var(--coral); border-radius: 2px; box-shadow: 0 0 0 3px #f4777855; }
+.legend-active { color: #ffc474; }
+.legend-path { color: #7cebc9; }
 .map-marker-position { position: absolute; }
 .map-marker-position:focus-within, .map-marker-position:hover { z-index: 3; }
 

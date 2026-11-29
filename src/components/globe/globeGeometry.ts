@@ -61,11 +61,20 @@ export function mapArcPath(points: Point3[]): string {
   }).join(' ')
 }
 
-const hubsById = new Map(cities.map((city) => [city.id, city]))
+export interface GlobeRoute {
+  id: string
+  from: (typeof cities)[number]
+  to: (typeof cities)[number]
+  points: Point3[]
+  directed: boolean
+  available: boolean
+}
 
-export const routes = demoConnections.map(({ from, to }) => {
-  const departure = hubsById.get(from)
-  const destination = hubsById.get(to)
+export function geographicRoute(id: string, from: string, to: string, directed: boolean, available: boolean): GlobeRoute {
+  const departure = cities.find((city) => city.id === from)
+  const destination = cities.find((city) => city.id === to)
   if (!departure || !destination) throw new Error('A demo connection references an unknown hub')
-  return { from: departure, to: destination, points: arcPoints(departure, destination) }
-})
+  return { id, from: departure, to: destination, points: arcPoints(departure, destination), directed, available }
+}
+
+export const routes = demoConnections.map(({ from, to }) => geographicRoute(`${from}-${to}`, from, to, true, true))

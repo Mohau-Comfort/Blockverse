@@ -1,48 +1,58 @@
-import { useId } from 'react'
+import { useId, useMemo } from 'react'
 import boundaryMap from '../../assets/geography/natural-earth-boundaries.png'
 import landMap from '../../assets/geography/natural-earth-land.png'
 import { cities, type ScenarioHub } from '../../data/cities'
 import type { GlobeLayers } from '../../data/globe'
 import { mapArcPath, mapPoint, routes } from './globeGeometry'
+import type { GlobeNetwork } from './globeNetwork'
 
-const paths = routes.map(({ points }) => mapArcPath(points))
 const offsets = [-1000, 0, 1000]
 
 export function HubMarker({
-  hub, selected, onSelect, buttonRef, onHover,
+  hub, selected, onSelect, buttonRef, onHover, network,
 }: {
   hub: ScenarioHub
   selected: boolean
   onSelect: (city: ScenarioHub) => void
   buttonRef?: (element: HTMLButtonElement | null) => void
   onHover?: (hovering: boolean) => void
+  network?: GlobeNetwork
 }) {
+  const node = network?.nodes.get(hub.id)
+  const label = node?.label ?? hub.name
+  const offline = node?.online === false
   return (
     <button
       className="globe-marker"
       type="button"
       ref={buttonRef}
-      aria-label={`Inspect ${hub.name}`}
+      aria-label={`Inspect ${label}${offline ? ' (offline)' : ''}`}
       aria-pressed={selected}
+      data-offline={offline}
+      data-visited={network?.visited.has(hub.id)}
+      data-path={network?.path.has(hub.id)}
       onClick={() => onSelect(hub)}
       onPointerEnter={() => onHover?.(true)}
       onPointerLeave={() => onHover?.(false)}
     >
       <span className="globe-marker-dot" aria-hidden="true" />
       <span className="globe-marker-label" aria-hidden="true">
-        {hub.name}
+        {label}{offline && ' · Offline'}
         <span className="globe-marker-detail">{hub.country} · {hub.currency}</span>
       </span>
     </button>
   )
 }
 
-export function GlobeMap({ city, layers, onSelect }: {
+export function GlobeMap({ city, layers, onSelect, network }: {
   city: ScenarioHub
   layers: GlobeLayers
   onSelect: (city: ScenarioHub) => void
+  network?: GlobeNetwork
 }) {
   const arrowId = useId()
+  const connections = network?.routes ?? routes
+  const paths = useMemo(() => connections.map((route) => ({ ...route, path: mapArcPath(route.points) })), [connections])
 
   return (
     <div className="globe-map" role="group" aria-label="2D world map">
@@ -58,7 +68,12 @@ export function GlobeMap({ city, layers, onSelect }: {
             </defs>
             {offsets.map((offset) => (
               <g key={offset} transform={`translate(${offset} 0)`}>
-                {paths.map((path) => <path key={path} d={path} markerEnd={`url(#${arrowId})`} />)}
+                {paths.map((route) => (
+                  <path key={route.id} d={route.path}
+                    data-available={route.available} data-path={network?.pathEdges.has(route.id)}
+                    data-active={network?.activeEdge === route.id}
+                    markerEnd={route.directed && route.available ? `url(#${arrowId})` : undefined} />
+                ))}
               </g>
             ))}
           </svg>
@@ -67,7 +82,7 @@ export function GlobeMap({ city, layers, onSelect }: {
           const [x, y] = mapPoint(hub)
           return (
             <div className="map-marker-position" key={hub.id} data-side={x > 0.77 ? 'left' : 'right'} style={{ left: `${x * 100}%`, top: `${y * 100}%` }}>
-              <HubMarker hub={hub} selected={city.id === hub.id} onSelect={onSelect} />
+              <HubMarker hub={hub} selected={city.id === hub.id} onSelect={onSelect} network={network} />
             </div>
           )
         })}

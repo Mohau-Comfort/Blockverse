@@ -6,6 +6,7 @@ import { Focus, Globe2, Minus, Plus } from 'lucide-react'
 import { cities, type CityId, type ScenarioHub } from '../../data/cities'
 import { layerLabels, type CameraAction, type GlobeEvent, type GlobeLayer, type GlobeLayers } from '../../data/globe'
 import { GlobeMap, HubMarker } from './GlobeMap'
+import type { GlobeNetwork } from './globeNetwork'
 import './globe.css'
 
 const GlobeScene = lazy(() => import('./GlobeScene'))
@@ -58,14 +59,16 @@ export interface GlobeSceneProps {
   onReady: () => void
   onFailure: (message: string) => void
   onOrbit: () => void
+  network?: GlobeNetwork
 }
 
-export function GlobePanel({ city, layers, onSelect, onToggle, onEvent }: {
+export function GlobePanel({ city, layers, onSelect, onToggle, onEvent, network }: {
   city: ScenarioHub
   layers: GlobeLayers
   onSelect: (city: ScenarioHub) => void
   onToggle: (layer: GlobeLayer) => void
   onEvent: (event: GlobeEvent) => void
+  network?: GlobeNetwork
 }) {
   const [mapMode, setMapMode] = useState(false)
   const [failure, setFailure] = useState('')
@@ -148,7 +151,7 @@ export function GlobePanel({ city, layers, onSelect, onToggle, onEvent }: {
         }}
       >
         {usingMap ? (
-          <GlobeMap city={city} layers={layers} onSelect={onSelect} />
+          <GlobeMap city={city} layers={layers} onSelect={onSelect} network={network} />
         ) : (
           <>
             <SceneErrorBoundary onFailure={onFailure}>
@@ -157,6 +160,7 @@ export function GlobePanel({ city, layers, onSelect, onToggle, onEvent }: {
                   city={city} layers={layers} cameraCommand={cameraCommand} markers={markers}
                   active={active} motion={motion} rotation={layers.rotation && !stopRotation}
                   onReady={onReady} onFailure={onFailure} onOrbit={onOrbit}
+                  network={network}
                 />
               </Suspense>
             </SceneErrorBoundary>
@@ -166,6 +170,7 @@ export function GlobePanel({ city, layers, onSelect, onToggle, onEvent }: {
                   <HubMarker
                     key={hub.id} hub={hub} selected={city.id === hub.id} onSelect={onSelect}
                     onHover={setHovered}
+                    network={network}
                     buttonRef={(element) => {
                       if (element) markers.current.set(hub.id, element)
                       else markers.current.delete(hub.id)
@@ -207,7 +212,8 @@ export function GlobePanel({ city, layers, onSelect, onToggle, onEvent }: {
       <figcaption>
         <div className="globe-legend">
           <span><i className="legend-hub" /> Simulated hub</span>
-          <span><i className="legend-link" /> Demo connection</span>
+          <span><i className="legend-link" /> {network ? 'Graph edge' : 'Demo connection'}</span>
+          {network && <><span className="legend-active">Active edge</span><span className="legend-path">Shortest path</span></>}
         </div>
         <p id="globe-help">{usingMap
           ? failure ? `${failure} Select a hub on the 2D map or in the inspector.` : 'Select a hub on the 2D map or in the inspector.'

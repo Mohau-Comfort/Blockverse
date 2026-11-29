@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ComponentProps } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ComponentProps } from 'react'
 import {
   Activity, ArrowLeftRight, Box, ChartNoAxesCombined, ChevronDown, ChevronRight,
   CircleHelp, CodeXml, Globe2, Landmark, LayoutGrid, Menu, Network,
@@ -27,6 +27,7 @@ const modeIcons: Record<ModeId, LucideIcon> = {
 }
 
 const modePath = (id: ModeId) => `/modes/${id}`
+const ComputerScienceLab = lazy(() => import('../features/algorithms/ComputerScienceLab'))
 const hubNames = Object.fromEntries(cities.map(({ id, name }) => [id, name]))
 
 function formatCoordinate(value: number, directions: [string, string]) {
@@ -145,7 +146,7 @@ export function App() {
   const [city, setCity] = useState<ScenarioHub>(cities[0])
   const [layers, setLayers] = useState(defaultLayers)
   const [globeSession, setGlobeSession] = useState(0)
-  const [events, setEvents] = useState<{ id: number; event: GlobeEvent }[]>([])
+  const [events, setEvents] = useState<{ id: number; text: string }[]>([])
   const eventId = useRef(0)
   const [consoleOpen, setConsoleOpen] = useState(true)
   const [navOpen, setNavOpen] = useState(false)
@@ -157,6 +158,7 @@ export function App() {
   const mode = modes.find(({ id }) => pathname === modePath(id))
   const isOverview = pathname === '/'
   const isAbout = pathname === '/about'
+  const isLab = mode?.id === 'computer-science'
   const pageTitle = mode?.title ?? (isOverview ? 'Overview' : isAbout ? 'About' : 'Page not found')
 
   useEffect(() => {
@@ -173,10 +175,12 @@ export function App() {
     setAnnouncement('')
   }
 
-  const logGlobeEvent = useCallback((event: GlobeEvent) => {
-    const entry = { id: ++eventId.current, event }
+  const logEvent = useCallback((text: string) => {
+    const entry = { id: ++eventId.current, text }
     setEvents((previous) => [...previous.slice(-23), entry])
   }, [])
+
+  const logGlobeEvent = useCallback((event: GlobeEvent) => logEvent(describeGlobeEvent(event)), [logEvent])
 
   function selectCity(hub: ScenarioHub) {
     if (hub.id === city.id) return
@@ -215,11 +219,11 @@ export function App() {
         </Link>
         <div className="current-page">{pageTitle}</div>
         <div className="top-controls">
-          <span className="status"><span aria-hidden="true" /> Simulation inactive</span>
-          <div className="transport" aria-label="Simulation playback" role="group">
+          <span className={isLab ? 'status status-lab' : 'status'}><span aria-hidden="true" /> {isLab ? 'Graph sandbox' : 'Simulation inactive'}</span>
+          {!isLab && <div className="transport" aria-label="Simulation playback" role="group">
             <button type="button" disabled title="Playback coming soon" aria-label="Play or pause, coming soon"><Pause size={16} /></button>
             <button type="button" disabled title="Playback speed coming soon" aria-label="Speed 1 times, coming soon" className="mono">1×</button>
-          </div>
+          </div>}
           <button className="icon-button" type="button" onClick={reset} title="Reset session settings" aria-label="Reset session settings">
             <RotateCcw size={17} />
           </button>
@@ -262,19 +266,26 @@ export function App() {
           <p className="sidebar-footer mono"><span aria-hidden="true" /> Browser sandbox</p>
         </aside>
 
-        <main className="workspace" id="workspace" ref={main} tabIndex={-1}>
-          {isOverview ? (
-            <Overview key={globeSession} city={city} layers={layers} onSelect={selectCity} onToggle={toggleLayer} onEvent={logGlobeEvent} />
-          ) : isAbout ? <About /> : mode ? <ModePreview mode={mode} level={level} /> : (
-            <section className="content-page panel">
-              <h1 tabIndex={-1}>Page not found</h1>
-              <p>Choose a mode from the navigation or return to the overview.</p>
-              <Link className="text-link" to="/">Return to overview</Link>
-            </section>
-          )}
-        </main>
-
-        <Inspector city={city} onCityChange={selectCity} level={level} onLevelChange={changeLevel} showConnections={isOverview} />
+        {isLab ? (
+          <Suspense fallback={<main className="workspace" id="workspace" ref={main} tabIndex={-1}><p role="status">Loading the laboratory…</p></main>}>
+            <ComputerScienceLab key={globeSession} mainRef={main} onEvent={logEvent} advanced={level === 'advanced'} />
+          </Suspense>
+        ) : (
+          <>
+            <main className="workspace" id="workspace" ref={main} tabIndex={-1}>
+              {isOverview ? (
+                <Overview key={globeSession} city={city} layers={layers} onSelect={selectCity} onToggle={toggleLayer} onEvent={logGlobeEvent} />
+              ) : isAbout ? <About /> : mode ? <ModePreview mode={mode} level={level} /> : (
+                <section className="content-page panel">
+                  <h1 tabIndex={-1}>Page not found</h1>
+                  <p>Choose a mode from the navigation or return to the overview.</p>
+                  <Link className="text-link" to="/">Return to overview</Link>
+                </section>
+              )}
+            </main>
+            <Inspector city={city} onCityChange={selectCity} level={level} onLevelChange={changeLevel} showConnections={isOverview} />
+          </>
+        )}
 
         <section className="panel console" aria-labelledby="console-title">
           <h2 id="console-title">
@@ -285,13 +296,13 @@ export function App() {
             </button>
           </h2>
           <div id="console-content" hidden={!consoleOpen}>
-            <div role="log" aria-label="Globe activity">
+            <div role="log" aria-label={isLab ? 'Laboratory activity' : 'Globe activity'}>
               {events.length > 0 ? (
                 <ol className="console-events mono" reversed>
-                  {[...events].reverse().map(({ id, event }) => <li key={id}>{describeGlobeEvent(event)}</li>)}
+                  {[...events].reverse().map(({ id, text }) => <li key={id}>{text}</li>)}
                 </ol>
               ) : (
-                <p className="mono">Globe interactions will appear here.</p>
+                <p className="mono">{isLab ? 'Graph edits and algorithm steps will appear here.' : 'Globe interactions will appear here.'}</p>
               )}
             </div>
           </div>
