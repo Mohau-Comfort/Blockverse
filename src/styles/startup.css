@@ -1,0 +1,55 @@
+:root { background: #050c17; }
+body { margin: 0; }
+
+.startup-screen {
+  min-block-size: 100svh;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1rem;
+  padding: 1.5rem;
+  color: #edf4fc;
+  background:
+    radial-gradient(circle at 50% 44%, #112d42 0%, #091625 27%, transparent 60%),
+    #050c17;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  text-align: center;
+}
+.startup-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 112px;
+  block-size: 112px;
+  margin-block-end: 0.45rem;
+}
+.startup-mark::before, .startup-mark::after {
+  position: absolute;
+  inset: 0;
+  border: 1px solid #214c60;
+  border-radius: 50%;
+  content: "";
+}
+.startup-mark::after {
+  border-color: transparent;
+  border-block-start-color: #52deeb;
+  border-inline-end-color: #2a657a;
+  animation: startup-orbit 1.4s linear infinite;
+}
+.startup-mark img { display: block; border-radius: 22%; box-shadow: 0 0 1.65rem #35d9ed35; }
+.startup-name { margin: 0; font-size: 1.25rem; font-weight: 800; letter-spacing: 0.17em; }
+.startup-name span { color: #55e3ed; }
+.startup-copy, .startup-noscript { margin: 0; color: #b3c6d9; font-size: 0.875rem; }
+.startup-screen:has(.startup-noscript) .startup-copy { display: none; }
+.startup-screen:has(.startup-noscript) .startup-mark::after { animation: none; }
+.startup-retry {
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid #416e80;
+  border-radius: 0.35rem;
+  color: #edf4fc;
+  background: #102637;
+  font: inherit;
+}
+@keyframes startup-orbit { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .startup-mark::after { animation: none; } }

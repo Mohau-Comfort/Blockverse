@@ -5,11 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#07111e" />
     <link rel="icon" type="image/png" sizes="96x96" href="%BASE_URL%favicon.png" />
+    <link rel="preload" as="image" href="%BASE_URL%favicon.png" />
+    <link rel="stylesheet" href="/src/styles/startup.css" />
     <meta name="description" content="Explore the economy, follow the money, and understand the technology in Blockverse." />
     <title>BLOCKVERSE | Economy &amp; Technology Lab</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main class="startup-screen">
+        <div class="startup-mark" aria-hidden="true"><img src="%BASE_URL%favicon.png" alt="" width="76" height="76" /></div>
+        <p class="startup-name">BLOCK<span>VERSE</span></p>
+        <p class="startup-copy" role="status">Preparing the simulator…</p>
+        <noscript><p class="startup-noscript">Enable JavaScript to run BLOCKVERSE.</p></noscript>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

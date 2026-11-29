@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { overviewPath } from '../../app/preload'
 import { onboardingAction } from '../../lessons/progress'
 import type { LearningProgress } from '../../lessons/types'
 
@@ -26,7 +27,7 @@ export default function Orientation({ progress, update }: { progress: LearningPr
   return <section className="panel academy-card" aria-label="Guided tour">
     <p className="academy-meta">Tour step {step + 1} of {tour.length}</p>
     <div aria-live="polite"><h2>{title}</h2><p>{description}</p></div>
-    {step === 1 && <Link to="/" className="text-link">Explore the globe on Overview</Link>}
+    {step === 1 && <Link to={overviewPath} className="text-link">Explore the globe on Overview</Link>}
     <div className="academy-actions">
       <button type="button" className="academy-button" disabled={step === 0} onClick={() => update(onboardingAction(progress, 'back'))}>Back</button>
       <button type="button" className="academy-button" onClick={() => update(onboardingAction(progress, 'next'))}>{step === tour.length - 1 ? 'Finish guided tour' : 'Next step'}</button>

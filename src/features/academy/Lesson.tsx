@@ -1,12 +1,13 @@
-import { lazy, Suspense, useState } from 'react'
+import { Suspense, useState } from 'react'
 import { Link } from 'react-router'
+import { workspaceModules } from '../../app/preload'
 import { lessonById, references } from '../../lessons/catalogue'
 import { termById } from '../../lessons/glossary'
 import type { ExerciseId, LearningPreference, Lesson as LessonData, QuizAttempt } from '../../lessons/types'
 import QuizPanel from './QuizPanel'
 
-const LessonActivity = lazy(() => import('./LessonActivity'))
-const DeveloperSources = lazy(() => import('./DeveloperSources'))
+const LessonActivity = workspaceModules.activity.Component
+const DeveloperSources = workspaceModules.developerSources.Component
 export const lessonPath = (id: string) => '/academy/lesson/' + id
 
 export function Term({ id, depth }: { id: string; depth: LearningPreference }) {

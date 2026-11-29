@@ -1,15 +1,16 @@
 import {
-  Component, lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore,
+  Component, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore,
   type ReactNode, type RefObject,
 } from 'react'
 import { Focus, Globe2, Minus, Plus } from 'lucide-react'
+import { workspaceModules } from '../../app/preload'
 import { cities, type ScenarioHub, type SimulationCity } from '../../data/cities'
 import { layerLabels, type CameraAction, type GlobeEvent, type GlobeLayer, type GlobeLayers } from '../../data/globe'
 import { GlobeMap, HubMarker } from './GlobeMap'
 import type { GlobeNetwork } from './globeNetwork'
 import './globe.css'
 
-const GlobeScene = lazy(() => import('./GlobeScene'))
+const GlobeScene = workspaceModules.globe.Component
 
 const cameraKeys: Record<string, CameraAction> = {
   ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down',

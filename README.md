@@ -15,6 +15,8 @@ npm run dev
 
 Open the local URL printed by Vite.
 
+The favicon loader prepares the workspaces, Academy and map assets before opening the welcome page. Choose **Enter the simulator** for the interactive overview. Shared links such as `/#/academy` open directly after preparation. Rendering and individual simulations still start on demand.
+
 | Command | Purpose |
 | --- | --- |
 | `npm run lint` | Run ESLint, including React Hooks rules |

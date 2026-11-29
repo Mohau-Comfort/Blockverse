@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ComponentProps } from 'react'
+import { Suspense, useCallback, useEffect, useRef, useState, type ComponentProps } from 'react'
 import {
   Activity, ArrowLeftRight, Box, ChartNoAxesCombined, ChevronDown, ChevronRight,
   CircleHelp, CodeXml, Globe2, GraduationCap, Landmark, LayoutGrid, Menu, Network,
@@ -12,6 +12,7 @@ import { defaultLayers, demoConnections, describeGlobeEvent, type GlobeEvent, ty
 import { modes, type ModeId, type SimulationMode } from '../data/modes'
 import type { FinancialSimulation } from '../engine/finance/simulation'
 import type { LearningProgress } from '../lessons/types'
+import { overviewPath, workspaceModules } from './preload'
 import {
   defaultLevel, learningLevels, readLearningLevel, resetSettings, saveLearningLevel,
   type LearningLevel,
@@ -29,12 +30,12 @@ const modeIcons: Record<ModeId, LucideIcon> = {
 }
 
 const modePath = (id: ModeId) => `/modes/${id}`
-const ComputerScienceLab = lazy(() => import('../features/algorithms/ComputerScienceLab'))
-const CryptocurrencyLab = lazy(() => import('../features/cryptocurrency/CryptocurrencyLab'))
-const FinanceWorkbench = lazy(() => import('../features/finance/FinanceWorkbench'))
-const EconomicsWorkbench = lazy(() => import('../features/economics/EconomicsWorkbench'))
-const Academy = lazy(() => import('../features/academy/Academy'))
-const ModeLearning = lazy(() => import('../features/academy/ModeLearning'))
+const ComputerScienceLab = workspaceModules.algorithms.Component
+const CryptocurrencyLab = workspaceModules.blockchain.Component
+const FinanceWorkbench = workspaceModules.finance.Component
+const EconomicsWorkbench = workspaceModules.economics.Component
+const Academy = workspaceModules.academy.Component
+const ModeLearning = workspaceModules.modeLearning.Component
 const hubNames = Object.fromEntries(cities.map(({ id, name }) => [id, name]))
 
 function formatCoordinate(value: number, directions: [string, string]) {
@@ -46,8 +47,8 @@ function Overview(props: ComponentProps<typeof GlobePanel>) {
     <>
       <header className="intro">
         <p className="eyebrow"><Activity size={15} /> Economy &amp; technology lab</p>
-        <h1 tabIndex={-1}>Explore the economy.<br /><span>Follow the money.</span></h1>
-        <p>Understand the technology. Explore how money moves, how economies work, and how networks shape both.</p>
+        <h1 tabIndex={-1}>Global network overview</h1>
+        <p>Inspect a city on the globe or choose a simulation to see how money and information move through the network.</p>
         <Link className="primary-button" to={modePath('money-network')}>Start simulation</Link>
         <p className="intro-note"><Link className="text-link" to="/academy">Explore BLOCKVERSE Academy</Link></p>
       </header>
@@ -67,7 +68,7 @@ function ModePreview({ mode, level }: { mode: SimulationMode; level: LearningLev
         <h2>Planned mission</h2>
         <p>{mode.mission}</p>
       </div>
-      <Link className="text-link" to="/">Return to overview</Link>
+      <Link className="text-link" to={overviewPath}>Return to overview</Link>
     </section>
   )
 }
@@ -84,7 +85,7 @@ function About() {
         <p>Explore six hubs on the Holographic Earth or in its 2D map. Choose a mode to preview its planned mission and use the inspector to switch between plain-language and technical descriptions.</p>
         <p>Hubs and their demo connections are simulated. Hub locations use approximate coordinates for real cities.</p>
       </div>
-      <Link className="text-link" to="/">Return to overview</Link>
+      <Link className="text-link" to={overviewPath}>Return to overview</Link>
     </article>
   )
 }
@@ -148,7 +149,7 @@ function Inspector({
   )
 }
 
-export function App() {
+export default function App() {
   const [financialSession, setFinancialSession] = useState<FinancialSimulation | null>(null)
   const [academySession, setAcademySession] = useState<LearningProgress | null>(null)
   const [learningRoute, setLearningRoute] = useState<string | null>(null)
@@ -165,10 +166,10 @@ export function App() {
   const main = useRef<HTMLElement>(null)
   const navToggle = useRef<HTMLButtonElement>(null)
   const { pathname, key: routeKey } = useLocation()
-  const priorPath = useRef(pathname)
+  const priorPath = useRef<string | null>(null)
   const mode = modes.find(({ id }) => pathname === modePath(id))
   const learningMode = learningRoute === routeKey ? mode?.id : null
-  const isOverview = pathname === '/'
+  const isOverview = pathname === overviewPath
   const isAbout = pathname === '/about'
   const isAcademy = pathname === '/academy' || pathname.startsWith('/academy/')
   const isLab = mode?.id === 'computer-science'
@@ -233,7 +234,7 @@ export function App() {
         main.current?.focus()
       }}>Skip to main content</a>
       <header className="topbar">
-        <Link className="brand" to="/" onClick={() => setNavOpen(false)}>
+        <Link className="brand" to={overviewPath} onClick={() => setNavOpen(false)}>
           <span className="brand-icon"><Box size={23} strokeWidth={1.7} /></span>
           <span>BLOCK<span className="accent">VERSE</span></span>
         </Link>
@@ -271,7 +272,7 @@ export function App() {
               setNavOpen(false)
             }
           }}>
-            <NavLink className="nav-item overview-nav" to="/" end><LayoutGrid size={18} /> Overview</NavLink>
+            <NavLink className="nav-item overview-nav" to={overviewPath} end><LayoutGrid size={18} /> Overview</NavLink>
             <NavLink className="nav-item" to="/academy"><GraduationCap size={18} /> Academy</NavLink>
             <h2 className="nav-heading">Simulation modes</h2>
             <ul>
@@ -316,7 +317,7 @@ export function App() {
                 <section className="content-page panel">
                   <h1 tabIndex={-1}>Page not found</h1>
                   <p>Choose a mode from the navigation or return to the overview.</p>
-                  <Link className="text-link" to="/">Return to overview</Link>
+                  <Link className="text-link" to={overviewPath}>Return to overview</Link>
                 </section>
               )}
             </main>

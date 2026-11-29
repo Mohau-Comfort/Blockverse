@@ -1,6 +1,7 @@
-import { lazy, Suspense, useEffect, useRef, useState, type ChangeEvent, type RefObject } from 'react'
+import { Suspense, useEffect, useRef, useState, type ChangeEvent, type RefObject } from 'react'
 import { BookOpen, GraduationCap } from 'lucide-react'
 import { Link } from 'react-router'
+import { workspaceModules } from '../../app/preload'
 import { lessonById, lessons, paths } from '../../lessons/catalogue'
 import { courseProgress, decodeProgress, freshProgress, readProgress, recommendedLesson, recordAttempt, recordChallenge, saveProgress, serializeProgress } from '../../lessons/progress'
 import { achievements, challengeById } from '../../lessons/challengeRegistry'
@@ -12,8 +13,8 @@ import Glossary from './Glossary'
 import HistoricalScenarios from './HistoricalScenarios'
 import './academy.css'
 
-const Challenges = lazy(() => import('./Challenges'))
-const Comparisons = lazy(() => import('./Comparisons'))
+const Challenges = workspaceModules.challenges.Component
+const Comparisons = workspaceModules.comparisons.Component
 
 export default function Academy({ pathname, mainRef, session, onChange }: {
   pathname: string; mainRef: RefObject<HTMLElement | null>; session: LearningProgress | null; onChange: (next: LearningProgress) => void
